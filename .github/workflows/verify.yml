@@ -14,8 +14,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      NODE_IMAGE: ${{ vars.NODE_IMAGE }}
-      CLAMAV_IMAGE: ${{ vars.CLAMAV_IMAGE }}
+      # Source checks use Debian (apt) while Dockerfile.production uses Wolfi (apk).
+      # Immutable defaults are registry index digests, including linux/amd64.
+      SOURCE_IMAGE: node@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
+      NODE_IMAGE: ${{ vars.NODE_IMAGE || 'cgr.dev/chainguard/wolfi-base@sha256:08fde33c72c0d405d41a7176291e445d12572ce9adc8fe494aa0be6e92f826a5' }}
+      CLAMAV_IMAGE: ${{ vars.CLAMAV_IMAGE || 'clamav/clamav@sha256:46eb6eaa5c37f92e472b9347090a5bb09f6d2ed57a0fce36af0843ddea98eddd' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # pinned v4.2.2 (workflow execution not verified in this archive)
         with:
@@ -26,6 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           test -f package-lock.json
+          [[ "$SOURCE_IMAGE" =~ @sha256:[a-f0-9]{64}$ ]]
           [[ "$NODE_IMAGE" =~ @sha256:[a-f0-9]{64}$ ]]
           [[ "$CLAMAV_IMAGE" =~ @sha256:[a-f0-9]{64}$ ]]
           python3 scripts/secret-scan.py
@@ -44,8 +48,8 @@ jobs:
       - name: npm ci, audit, real source build and complete source E2E
         run: |
           docker run --rm --network host -v "$PWD:/app" -w /app \
-            -e CLAMAV_HOST=127.0.0.1 -e CLAMAV_PORT=3310 "$NODE_IMAGE" \
-            sh -ec 'apt-get update && apt-get install -y --no-install-recommends qpdf && npm ci && node scripts/audit-dependencies.mjs && node node_modules/@playwright/test/cli.js install --with-deps chromium && npm run release:verify'
+            -e CLAMAV_HOST=127.0.0.1 -e CLAMAV_PORT=3310 "$SOURCE_IMAGE" \
+            sh -ec 'apt-get update && apt-get install -y --no-install-recommends ca-certificates qpdf && npm ci && node scripts/audit-dependencies.mjs && node node_modules/@playwright/test/cli.js install --with-deps chromium && npm run release:verify'
       - name: Build standalone artifact (VPS exact-image acceptance remains separately required)
         run: |
           docker build --build-arg NODE_IMAGE="$NODE_IMAGE" \
