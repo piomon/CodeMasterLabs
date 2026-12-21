@@ -679,7 +679,7 @@
 }
 .atelier-site .at-dialog-image {
   overflow: hidden;
-  height: min(60vh, 650px);
+  height: min(54svh, 650px);
   position: relative;
   background: #acae9f;
 }
@@ -710,18 +710,14 @@
   color: var(--at-ink);
   font: 11px var(--at-mono);
 }
-.atelier-site [data-study='palette'] .at-gallery-controls {
-  right: auto;
-  left: 14px;
-}
 .atelier-site .at-dialog-image img {
   width: 100%;
   height: 100%;
 }
 .atelier-site .at-gallery-controls {
   position: absolute;
-  bottom: 20px;
-  right: 20px;
+  bottom: 16px;
+  left: 16px;
   display: flex;
   gap: 5px;
 }
@@ -732,14 +728,14 @@
   font-size: 24px;
 }
 .atelier-site .at-dialog-copy {
-  padding: 30px 34px 38px;
+  padding: 24px 32px 28px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 30px;
 }
 .atelier-site .at-dialog-copy h2 {
   font:
-    400 clamp(41px, 5vw, 70px) / 1 'Cormorant Garamond Variable',
+    400 clamp(35px, 4vw, 54px) / 1 'Cormorant Garamond Variable',
     serif;
   margin: 12px 0;
 }
@@ -859,6 +855,8 @@
   }
   .atelier-site .at-dialog-copy {
     grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 22px 24px;
   }
   .atelier-site .at-dialog-image {
     height: 48vh;

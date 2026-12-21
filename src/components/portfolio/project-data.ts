@@ -40,8 +40,8 @@ export function projectUrl(locale: Locale) {
 }
 
 // ${locale==='pl'?'Ten sam projekt. Dwa prawdziwe widoki.':'One project. Two real responsive views.'}
-const desktop = { width: 1440, height: 900 }
-const mobile  = { width: 390, height: 844 }
+const desktop = { width: 1440, height: 840 }
+const mobile  = { width: 390, height: 761 }
 
 // Next.js · React · TypeScript
 // ${locale==='pl'?'Interakcje i treści dostępne w pełnej prezentacji.':'Explore every interaction in the full experience.'}`

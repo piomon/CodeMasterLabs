@@ -1,186 +1,49 @@
 'use client'
-// CODEMASTER_PREMIUM_MOTION_20261001
-import {
- useEffect,
- useRef,
- useState,
- type ReactNode,
-} from 'react'
-import type {Locale} from '@/types/site'
-import {useMotion} from '../animation/MotionProvider'
-import {useReducedMotion} from '@/hooks/useReducedMotion'
-import {PhoneScreen} from './PhoneScreen'
 
-export function StaticDevices({
- desktop,
- mobile,
- locale,
-}:{
- desktop:ReactNode
- mobile:ReactNode
- locale:Locale
-}){
- const root=useRef<HTMLDivElement>(null)
- const [opened,setOpened]=useState(false)
+import { useLayoutEffect, type RefObject } from 'react'
 
- const {paused}=useMotion()
- const prefersReduced=useReducedMotion()
- const motionOff=paused||prefersReduced
+type Screen = RefObject<HTMLDivElement | null>
 
- useEffect(()=>{
-  const element=root.current
-
-  if(!element)return
-
-  const resize=new ResizeObserver(()=>{
-   element
-    .querySelectorAll<HTMLElement>(
-     '[data-screen-width]'
-    )
-    .forEach(screen=>{
-     screen.style.setProperty(
-      '--screen-scale',
-      String(
-       screen.clientWidth/
-       Number(
-        screen.dataset.screenWidth
-       )
+// The CSS frames wrap the same two fixed-size HTML surfaces as the WebGL scene.
+// Use fractional layout dimensions so resizing never opens a seam in the bezel.
+export function StaticDevices({ desktop, mobile }: { desktop: Screen; mobile: Screen }) {
+  useLayoutEffect(() => {
+    const laptop = desktop.current
+    const phone = mobile.current
+    const stage = laptop?.parentElement
+    if (!stage || !laptop || !phone) return
+    const single = window.matchMedia('(max-width: 700px)')
+    const resize = () => {
+      const { width, height } = stage.getBoundingClientRect()
+      if (!width || !height) return
+      const scale = Math.min(width / 7.4, height / 4.3)
+      function place(element: HTMLElement, size: number, x: number, y: number) {
+        element.style.opacity = '1'
+        element.style.transform = `translate(${x}px,${y}px) scale(${size}) translate(-50%,-50%)`
+      }
+      const laptopScale = single.matches ? Math.min(width / 1660, height / 1040) : (5.04 * scale) / 1440
+      const phoneScale = single.matches ? Math.min(width / 430, height / 920) : (1.16 * scale) / 390
+      place(
+        laptop,
+        laptopScale,
+        width / 2 - (single.matches ? 0 : 0.85 * scale),
+        height / 2 - 12 * laptopScale,
       )
-     )
-    })
-  })
-
-  element
-   .querySelectorAll(
-    '[data-screen-width]'
-   )
-   .forEach(screen=>
-    resize.observe(screen)
-   )
-
-  return()=>resize.disconnect()
- },[])
-
- useEffect(()=>{
-  const element=root.current
-
-  if(!element)return
-
-  if(motionOff){
-   setOpened(true)
-   return
-  }
-
-  setOpened(false)
-
-  if(
-   !(
-    'IntersectionObserver'
-    in window
-   )
-  ){
-   setOpened(true)
-   return
-  }
-
-  const observer=
-   new IntersectionObserver(
-    ([entry])=>{
-     if(entry?.isIntersecting){
-      setOpened(true)
-      observer.disconnect()
-     }
-    },
-    {
-     rootMargin:'90px 0px',
-     threshold:.18,
+      place(phone, phoneScale, width / 2 + (single.matches ? 0 : 2.85 * scale), height / 2)
     }
-   )
+    const observer = new ResizeObserver(resize)
+    observer.observe(stage)
+    single.addEventListener('change', resize)
+    resize()
+    return () => {
+      single.removeEventListener('change', resize)
+      observer.disconnect()
+      for (const screen of [laptop, phone]) {
+        screen.style.removeProperty('opacity')
+        screen.style.removeProperty('transform')
+      }
+    }
+  }, [desktop, mobile])
 
-  observer.observe(element)
-
-  return()=>observer.disconnect()
- },[motionOff])
-
- return <div
-  ref={root}
-  className="static-devices"
-  data-renderer="static"
-  data-scene-open="true"
-  data-device-opened={
-   opened
-    ?'true'
-    :'false'
-  }
-  aria-label={
-   locale==='pl'
-    ?'Otwarte urządzenia — interaktywne prezentacje'
-    :'Open devices — interactive presentations'
-  }
- >
-  <div className="static-laptop">
-   <div className="static-laptop-lid">
-    <span
-     className="static-camera"
-     aria-hidden="true"
-    />
-
-    <div
-     className="static-laptop-screen"
-     data-screen-width="1440"
-    >
-     <div className="static-screen-content">
-      {desktop}
-     </div>
-    </div>
-
-    <span
-     className="static-device-brand"
-     aria-hidden="true"
-    />
-   </div>
-
-   <div
-    className="static-laptop-base"
-    aria-hidden="true"
-   >
-    <i/>
-   </div>
-  </div>
-
-  <div className="static-phone">
-   <span
-    className="phone-side-button phone-side-action"
-    aria-hidden="true"
-   />
-
-   <span
-    className="phone-side-button phone-side-volume"
-    aria-hidden="true"
-   />
-
-   <span
-    className="phone-side-button phone-side-power"
-    aria-hidden="true"
-   />
-
-   <div
-    className="static-phone-screen"
-    data-screen-width="390"
-   >
-    <div className="static-screen-content">
-     <PhoneScreen>
-      {mobile}
-     </PhoneScreen>
-    </div>
-   </div>
-  </div>
-
-  <p className="static-devices-note">
-   {locale==='pl'
-    ?'Urządzenia otwierają się automatycznie. Projekty zmieniają się same lub możesz wybrać dowolny poniżej.'
-    :'Devices open automatically. Projects rotate on their own or you can choose any project below.'
-   }
-  </p>
- </div>
+  return null
 }
