@@ -42,7 +42,7 @@
 }
 
 .forma-app{--f-paper:#eeece5;--f-ink:#202824;--f-olive:#435a4e;--f-line:#cecfc6;--f-muted:#68736d;--f-peach:#d2a58f;position:relative;background:var(--f-paper);color:var(--f-ink);font-family:'DM Sans Variable',sans-serif;font-size:14px;line-height:1.5;isolation:isolate}
-.forma-app:not(.forma-embedded){margin-top:70px;min-height:100dvh}
+.forma-app:not(.forma-embedded){margin-top:var(--header-height);min-height:100dvh}
 .forma-app *{box-sizing:border-box}
 .forma-app .f-ready{min-width:0;margin:0;padding:0;border:0}
 .forma-app button,.forma-app input,.forma-app select,.forma-app textarea{font:inherit}

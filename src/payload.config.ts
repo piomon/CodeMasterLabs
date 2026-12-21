@@ -28,6 +28,7 @@ if(!database.startsWith('file:'))throw new Error('This release supports single-n
 const migrationDir=path.resolve(dirname,'migrations','sqlite')
 if(production&&process.env.ALLOW_SQLITE_PRODUCTION!=='single-node')throw new Error('Explicitly opt into the documented single-node SQLite deployment.')
 export default buildConfig({
+ telemetry:false,
  serverURL,secret,sharp,email:emailAdapter,graphQL:{disable:true},
  db:sqliteAdapter({client:{url:database},migrationDir,wal:true,transactionOptions:{},push:!production}),
  cors:[serverURL],csrf:[serverURL],localization:{locales:[{label:'Polski',code:'pl'},{label:'English',code:'en'}],defaultLocale:'pl',fallback:true},

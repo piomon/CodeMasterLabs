@@ -1,5 +1,5 @@
 'use client'
-// CODEMASTER_PREMIUM_MOTION_20261001
+import {Icon} from './common/Icon'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {Button} from './common/Button'
 import {useMotion} from './animation/MotionProvider'
@@ -264,26 +264,7 @@ function buildStories(locale:Locale,conversation?:Message[]):Story[]{
 
  if(!conversation?.length)return curated
 
- const cmsMessages:StoryMessage[]=conversation
-  .slice(0,6)
-  .map(item=>({
-   side:item.side,
-   text:item.text,
-  }))
-
- if(cmsMessages.length<6){
-  cmsMessages.push(
-   ...curated[0].messages.slice(cmsMessages.length)
-  )
- }
-
- return [
-  {
-   ...curated[0],
-   messages:cmsMessages.slice(0,6),
-  },
-  ...curated.slice(1),
- ]
+ return [{...curated[0], messages:conversation},...curated.slice(1)]
 }
 
 export function ConversationPhone({
@@ -311,14 +292,32 @@ export function ConversationPhone({
 
  const {paused}=useMotion()
  const prefersReduced=useReducedMotion()
- const motionOff=paused||prefersReduced
+ const [reading,setReading]=useState(false)
+ const [visible,setVisible]=useState(false)
+ const figure=useRef<HTMLElement>(null)
+ const motionOff=paused||prefersReduced||reading
+ useEffect(()=>{
+  if(!figure.current)return
+  let inView=false
+  const update=()=>setVisible(inView&&!document.hidden)
+  const observer=new IntersectionObserver(([entry])=>{
+   inView=entry.isIntersecting
+   update()
+  })
+  observer.observe(figure.current)
+  document.addEventListener('visibilitychange',update)
+  return ()=>{
+   observer.disconnect()
+   document.removeEventListener('visibilitychange',update)
+  }
+ },[])
 
  const activeStory=stories[story]||stories[0]
  const messages=activeStory.messages
 
  useEffect(()=>{
-  if(motionOff){
-   setVisibleCount(Math.min(4,messages.length))
+  if(motionOff||!visible){
+   setVisibleCount(reading?messages.length:Math.min(4,messages.length))
    setTyping(false)
    return
   }
@@ -329,7 +328,7 @@ export function ConversationPhone({
   const timers:number[]=[]
   let clock=1000
 
-  messages.forEach((message,index)=>{
+  messages.slice(0,6).forEach((message,index)=>{
    if(message.side==='me'){
     timers.push(
      window.setTimeout(
@@ -385,6 +384,8 @@ export function ConversationPhone({
   cycle,
   messages,
   motionOff,
+  visible,
+  reading,
   stories.length,
  ])
 
@@ -394,8 +395,8 @@ export function ConversationPhone({
   if(!node)return
 
   node.scrollTo({
-   top:node.scrollHeight,
-   behavior:prefersReduced
+   top:motionOff?0:node.scrollHeight,
+   behavior:motionOff
     ?'auto'
     :'smooth',
   })
@@ -403,7 +404,7 @@ export function ConversationPhone({
   visibleCount,
   typing,
   story,
-  prefersReduced,
+  motionOff,
  ])
 
  const fallbackSteps=locale==='pl'?[
@@ -496,23 +497,11 @@ export function ConversationPhone({
    </Button>
   </div>
 
-  <figure
+  <figure ref={figure}
    className="imessage-presentation"
    data-autoplay={motionOff?'off':'on'}
    data-story={story}
   >
-   <div
-    className="conversation-auto-status"
-    aria-hidden="true"
-   >
-    <i/>
-    {pick(
-     locale,
-     'ROZMOWY ZMIENIAJĄ SIĘ AUTOMATYCZNIE',
-     'CONVERSATIONS ROTATE AUTOMATICALLY',
-    )}
-   </div>
-
    <div
     className="conversation-stories"
     role="group"
@@ -579,8 +568,9 @@ export function ConversationPhone({
      <div
       ref={transcript}
       className="imessage-transcript"
+      id="story-transcript"
       role="region"
-      aria-live="polite"
+      aria-live="off"
       aria-label={pick(
        locale,
        'Przykładowa rozmowa z CodeMaster',
@@ -617,12 +607,7 @@ export function ConversationPhone({
       {typing&&
        <div
         className="imessage-bubble received imessage-typing"
-        role="status"
-        aria-label={pick(
-         locale,
-         'CodeMaster pisze',
-         'CodeMaster is typing',
-        )}
+        aria-hidden="true"
        >
         <i/>
         <i/>
@@ -651,11 +636,12 @@ export function ConversationPhone({
    </div>
 
    <figcaption>
-    {pick(
-     locale,
-     'Przykładowy przebieg współpracy — scenariusze zmieniają się automatycznie.',
-     'Example collaboration flow — scenarios rotate automatically.',
-    )}
+    <button className="story-toggle" type="button" aria-controls="story-transcript"
+     aria-expanded={reading} onClick={()=>setReading(value=>!value)}>
+     <Icon name={reading?'refresh':'chat'} size={18}/>
+     {reading?pick(locale,'Wróć do skrótu','Back to preview'):pick(locale,'Przeczytaj całą rozmowę','Read the full conversation')}
+    </button>
+    {pick(locale,'Przykładowa rozmowa','Sample conversation')}
    </figcaption>
   </figure>
  </div>

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import {Icon} from './common/Icon'
 import {pagePath,pick} from '@/lib/i18n'
 import {validateLead} from '@/lib/lead-validation'
+import {formMessage} from '@/lib/form-message'
 import {createContactSubmission} from '@/lib/contact-client'
 import {trackEvent} from '@/lib/analytics'
 import type {Locale} from '@/types/site'
@@ -23,13 +24,13 @@ export function ContactForm({locale='pl',email}:{locale?:Locale;email:string}) {
   }setErrors({});setStatus('sending');setNotice('')
   try{
    const response=await session.current.submit(data)
-   if(!response.ok){setErrors(response.fields||{});if(extraFields.current&&Object.keys(response.fields||{}).some(key=>['company','phone','attachment'].includes(key)))extraFields.current.open=true;throw new Error(response.error||pick(locale,'Nie udało się zapisać wiadomości. Spróbuj ponownie lub napisz e-mail.','Could not save your message. Try again or send an email.'))}
+   if(!response.ok){setErrors(response.fields||{});if(extraFields.current&&Object.keys(response.fields||{}).some(key=>['company','phone','attachment'].includes(key)))extraFields.current.open=true;setStatus('error');setNotice(formMessage(locale,response.code,session.current.pending));return}
    setStatus('success');started.current=false;form.reset();trackEvent('contact_submit',{location:'contact'})
-  }catch(error){setStatus('error');setNotice(error instanceof Error&&!['CONTACT_UNAVAILABLE','RECEIPT_UNAVAILABLE','CHALLENGE_UNAVAILABLE','Failed to fetch','The operation was aborted due to timeout','The operation was aborted.'].includes(error.message)&&error.name!=='TimeoutError'&&error.name!=='AbortError'?error.message:pick(locale,'Błąd połączenia. Spróbuj ponownie.','Connection error. Please try again.'))}finally{setPending(session.current.pending)}
+  }catch(error){setStatus('error');setNotice(formMessage(locale,error instanceof Error?error.message:undefined,session.current.pending))}finally{setPending(session.current.pending)}
  }
  function err(name:string){return errors[name]?<span id={`error-${name}`} className="field-error">{errors[name]}</span>:null}
  const props=(name:string)=>({'aria-invalid':Boolean(errors[name]),'aria-describedby':errors[name]?`error-${name}`:undefined})
- if(status==='success')return <div className="contact-success concise-success" role="status" tabIndex={-1} ref={success}><span className="success-mark"><Icon name="check" size={34}/></span><p className="eyebrow">{pick(locale,'WIADOMOŚĆ ZAPISANA','MESSAGE SAVED')}</p><h3>{pick(locale,'Dziękujemy za wiadomość.','Thank you for your message.')}</h3><p>{pick(locale,'Twoje zapytanie zostało zapisane. Kolejny krok to rozmowa o tym, co chcesz zbudować.','Your enquiry has been saved. Next, let’s discuss what you would like to build.')}</p><a href={`mailto:${email}`} className="inline-link">{email}<Icon name="external" size={15}/></a></div>
+ if(status==='success')return <div className="contact-success concise-success" role="status" tabIndex={-1} ref={success}><span className="success-mark"><Icon name="check" size={34}/></span><p className="eyebrow">{pick(locale,'WIADOMOŚĆ ZAPISANA','MESSAGE SAVED')}</p><h3>{pick(locale,'Dziękujemy za wiadomość.','Thank you for your message.')}</h3><p>{pick(locale,'Twoje zapytanie zostało zapisane. Kolejny krok to rozmowa o tym, co chcesz zbudować.','Your enquiry has been saved. Next, let’s discuss what you would like to build.')}</p>{!email.endsWith('.invalid')&&<a href={`mailto:${email}`} className="inline-link">{email}<Icon name="external" size={15}/></a>}</div>
  return <form ref={formRef} className="contact-form concise-form" onSubmit={submit} noValidate onChange={()=>{started.current=true}} onFocus={()=>{if(!tracked.current){tracked.current=true;trackEvent('contact_start',{location:'contact'})}}}>
  <fieldset className="submission-fields" disabled={status==='sending'||pending}><div className="form-row"><label><span>{pick(locale,'Imię','Name')} <i>*</i></span><input name="name" autoComplete="given-name" required minLength={2} maxLength={100} placeholder={pick(locale,'Jak masz na imię?','What is your name?')} {...props('name')}/>{err('name')}</label><label><span>E-mail <i>*</i></span><input name="email" type="email" autoComplete="email" spellCheck={false} required maxLength={254} placeholder="jan@firma.pl" {...props('email')}/>{err('email')}</label></div>
  <label><span>{pick(locale,'Co chcesz stworzyć?','What would you like to build?')} <i>*</i></span><textarea name="message" rows={4} minLength={20} maxLength={5000} required placeholder={pick(locale,'Opisz swój pomysł lub problem w kilku zdaniach. Nie potrzebujesz specyfikacji technicznej.','A few sentences about your idea or the problem to solve. No technical specification needed.')} {...props('message')}/>{err('message')}</label>
@@ -41,6 +42,6 @@ export function ContactForm({locale='pl',email}:{locale?:Locale;email:string}) {
  <label className="checkbox-label privacy-checkbox"><input name="privacyAccepted" type="checkbox" required {...props('privacyAccepted')}/><span>{pick(locale,'Zapoznałem/am się z','I have read the')} <Link href={pagePath(locale,'privacy')} target="_blank" rel="noopener">{pick(locale,'informacją o prywatności','privacy information')}</Link>.</span></label>{err('privacyAccepted')}
  </fieldset>{pending&&<p role="status">{pick(locale,'Sprawdzimy poprzedni zapis. Ponowienie wyśle tę samą wiadomość, bez tworzenia kolejnej. Nie odświeżaj strony.','We will check the previous submission. Retrying uses the same message without creating another. Do not reload this page.')}</p>}
  <div className="form-submit-row"><button type="submit" className="button button-primary" disabled={status==='sending'}><span>{status==='sending'?pick(locale,'Wysyłam…','Sending…'):pick(locale,'Wyślij wiadomość','Send message')}</span><Icon name="arrow" size={18}/></button><span className="form-reassurance">{pick(locale,'Bez zobowiązań.','No commitment.')}</span></div>
- <div className="form-notice" role="status" aria-live="polite">{notice&&<p>{notice} <a href={`mailto:${email}`}>{email}</a></p>}</div>
+ <div className="form-notice" role="status" aria-live="polite">{notice&&<p>{notice} {!email.endsWith('.invalid')&&<a href={`mailto:${email}`}>{email}</a>}</p>}</div>
  </form>
 }

@@ -9,7 +9,10 @@ export function MotionProvider({children}: {children: ReactNode}) {
  const reduced = prefersReduced || staticDevices
  const [paused, setPaused] = useState(false)
  const enabled = !reduced && !paused
- useEffect(() => { document.documentElement.dataset.motion = enabled ? 'on' : 'off' }, [enabled])
+ useEffect(() => {
+   document.documentElement.dataset.motion = enabled ? 'on' : 'off'
+   document.documentElement.dataset.paused = String(paused || prefersReduced)
+ }, [enabled, paused, prefersReduced])
  const value = useMemo(() => ({ enabled, paused, reduced, toggle: () => setPaused(p => !p) }), [enabled, paused, reduced])
  return <MotionContext.Provider value={value}>{children}</MotionContext.Provider>
 }

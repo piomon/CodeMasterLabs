@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test'
 test.use({launchOptions:{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}})
 
-test('homepage is compact, monochrome and does not repeat old galleries',async({page})=>{
+test('homepage is compact, uses the studio palette and does not repeat old galleries',async({page})=>{
  await page.setViewportSize({width:1440,height:900})
  await page.goto('/')
  await page.evaluate(()=>document.fonts.ready)
@@ -9,7 +9,7 @@ test('homepage is compact, monochrome and does not repeat old galleries',async({
  await expect(page.locator('.home-main #product')).toHaveCount(1)
  await expect(page.locator('.home-main #contact')).toHaveCount(1)
  await expect(page.locator('.delivery-steps,.technology-belts,.journal-section,.approach-section')).toHaveCount(0)
- expect(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#d9dce3')
+ expect(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#c1fa72')
  await expect(page.locator('.home-service')).toHaveCount(7)
  await page.locator('.home-service summary').last().click()
  await expect(page.locator('.home-service').last()).toHaveAttribute('open','')

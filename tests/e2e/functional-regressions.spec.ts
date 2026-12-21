@@ -14,8 +14,12 @@ test('language switch preserves the journal route', async ({ page }) => {
   await page.goto('/blog')
   await page.locator('.language-switch a[hreflang="en"]').click()
   await expect(page).toHaveURL(/\/en\/blog$/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page.locator('.language-switch [aria-current=page]')).toHaveText('EN')
   await page.locator('.language-switch a[hreflang="pl"]').click()
   await expect(page).toHaveURL(/\/blog$/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pl')
+  await expect(page.locator('.language-switch [aria-current=page]')).toHaveText('PL')
 })
 
 test('brief builder rejects an invalid email at the email step', async ({ page }) => {

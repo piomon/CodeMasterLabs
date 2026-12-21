@@ -29,6 +29,8 @@ import type {
   Locale,
 } from '@/types/site'
 
+import {useMotion} from './animation/MotionProvider'
+import {useReducedMotion} from '@/hooks/useReducedMotion'
 import './reviews.css'
 
 type RatingFilter=
@@ -229,11 +231,8 @@ export function Reviews({
   ]=
     useState(false)
 
-  const [
-    reducedMotion,
-    setReducedMotion,
-  ]=
-    useState(false)
+  const {paused}=useMotion()
+  const reducedMotion=useReducedMotion() || paused
 
   const [
     expanded,
@@ -310,35 +309,6 @@ export function Reviews({
     setFailureReason,
   ]=
     useState('')
-
-  useEffect(()=>{
-
-    const media=
-      window.matchMedia(
-        '(prefers-reduced-motion: reduce)',
-      )
-
-    const update=()=>{
-      setReducedMotion(
-        media.matches,
-      )
-    }
-
-    update()
-
-    media.addEventListener(
-      'change',
-      update,
-    )
-
-    return()=>{
-      media.removeEventListener(
-        'change',
-        update,
-      )
-    }
-
-  },[])
 
   useEffect(()=>{
 
@@ -887,7 +857,7 @@ export function Reviews({
   return (
     <section
       className="section reviews-section"
-      id="reviews"
+      id="reviews" data-empty={ready&&!total&&!error}
     >
 
       <div className="container">
@@ -897,14 +867,14 @@ export function Reviews({
           <div>
             <p className="eyebrow">
               {pl
-                ? 'OPINIE KLIENTÓW'
-                : 'CUSTOMER REVIEWS'}
+                ? '05 / OPINIE'
+                : '05 / REVIEWS'}
             </p>
 
             <h2>
               {pl
-                ? 'Doświadczenia klientów.'
-                : 'Client experiences.'}
+                ? total ? 'Doświadczenia klientów.' : 'Jak nam się współpracowało?'
+                : total ? 'Client experiences.' : 'How was working with us?'}
             </h2>
           </div>
 

@@ -36,3 +36,12 @@ test('local uploads accept Payload URLs without permitting external or private i
     assert.equal(localMedia({url}), null)
   }
 })
+
+test('contact and brief use local messages and preserve uncertainty on retries', () => {
+  const {formMessage} = load('src/lib/form-message')
+  assert.match(formMessage('pl','CHALLENGE_UNAVAILABLE'),/weryfikacji/)
+  assert.match(formMessage('en','ATTACHMENT_INVALID'),/file/)
+  assert.match(formMessage('en','RATE_LIMIT',true),/original submission/)
+  assert.match(formMessage('pl','IDEMPOTENCY_CONFLICT',true),/inną wersję/)
+  assert.doesNotMatch(formMessage('pl','internal system error'),/internal/)
+})

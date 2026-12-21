@@ -2,7 +2,7 @@
 .studio-demo {
   --wp-bg:#f5f7fa; --wp-paper:#fff; --wp-text:#17253a; --wp-muted:#627185;
   --wp-line:#dfe5ed; --wp-blue:#2459bd; --wp-blue-soft:#eaf1ff;
-  color:var(--wp-text); font-family:"DM Sans",system-ui,sans-serif;
+  color:var(--wp-text); font-family:var(--font),system-ui,sans-serif;
 }
 .studio-demo.demo-page { background:#eef2f7; color:var(--wp-text); min-height:100dvh; }
 .studio-demo .workspace-outer-title { color:#53647b; }
