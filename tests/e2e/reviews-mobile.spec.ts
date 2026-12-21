@@ -336,7 +336,7 @@ test(
 
       expect(
         (
-          await client.patch(
+          await page.request.patch(
             `/api/testimonials/${id}`,
             {
               data:{

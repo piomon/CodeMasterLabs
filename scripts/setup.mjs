@@ -1,7 +1,11 @@
 import {existsSync,readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {randomBytes} from 'node:crypto'
-const [major,minor]=process.versions.node.split('.').map(Number)
-if(major<22||(major===22&&minor<16)){console.error('Node.js 22.16+ is required. Install an active Node LTS release.');process.exit(1)}
+const [major,minor,patch]=process.versions.node.split('.').map(Number)
+const meets=(m,p)=>minor>m || (minor===m && patch>=p)
+if(!(major===22 && meets(23,5) || major===24 && meets(22,3) || major===26 && meets(13,1) || major>26)){
+ console.error('Use a supported Node.js version for Payload: 22.23.5+ (22.x), 24.22.3+ (24.x), or >=26.13.1.')
+ process.exit(1)
+}
 for(const dir of ['media','private-uploads','exports','reports'])mkdirSync(dir,{recursive:true})
 // Never generate deployment secrets or silently select a production database.
 if(!existsSync('.env')){

@@ -169,6 +169,7 @@ export interface User {
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   sessions?:
@@ -275,17 +276,16 @@ export interface Project {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Nowe opinie trafiają do szkiców. Sprawdź autentyczność i zgodę autora, a następnie opublikuj. Odrzucone zgłoszenia usuń; wycofane opinie zapisz jako szkic.
+ * Opinie klientow zapisane w bazie. Zarzadzaj trescia, ocena i widocznoscia opinii.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "testimonials".
  */
 export interface Testimonial {
+  id: number;
   submissionKey?: string | null;
   consentAcceptedAt?: string | null;
   consentVersion?: string | null;
-
-  id: number;
   name: string;
   rating?: number | null;
   role?: string | null;
@@ -300,19 +300,18 @@ export interface Testimonial {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Zapytania z formularza i kreatora. Bez automatycznej wysylki e-mail.
+ * Zapytania z formularza i kreatora. Powiadomienia SMTP zawieraja tylko odnosnik do CMS, bez tresci zapytania i zalacznikow.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "leads".
  */
 export interface Lead {
+  id: number;
   notificationStatus?: ('pending' | 'sent' | 'failed' | 'legacy') | null;
   notificationAttempts?: number | null;
   notificationNextAttemptAt?: string | null;
   notificationSentAt?: string | null;
   notificationLastError?: string | null;
-
-  id: number;
   submissionKey: string;
   name: string;
   email: string;
@@ -562,6 +561,7 @@ export interface UsersSelect<T extends boolean = true> {
   resetPasswordExpiration?: T;
   salt?: T;
   hash?: T;
+  resetPasswordRequestedAt?: T;
   loginAttempts?: T;
   lockUntil?: T;
   sessions?:
