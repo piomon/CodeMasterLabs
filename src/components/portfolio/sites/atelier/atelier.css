@@ -1,83 +1,878 @@
-.project-site.atelier-site{--at-paper:#e9e6dc;--at-ink:#282c27;--at-muted:#6d7269;--at-line:#bcbeb2;--at-accent:#a44131;background:var(--at-paper);color:var(--at-ink);font-family:'DM Sans Variable',sans-serif;line-height:1.45;overflow:hidden}
-.atelier-site button{border:0;background:none;color:inherit}
-.atelier-site .at-shell{width:min(100% - 104px,1600px);margin-inline:auto}
-.atelier-site .at-kicker{font:500 11px/1.4 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.13em}
-.atelier-site .at-rule{border-top:1px solid var(--at-line)}
-.atelier-site .at-header{height:94px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--at-ink);position:relative;z-index:10}
-.atelier-site .at-brand{font-weight:600;font-size:27px;letter-spacing:-.085em;line-height:1}
-.atelier-site .at-brand small{font:500 9px 'IBM Plex Mono',monospace;letter-spacing:.06em;display:block;margin-top:7px}
-.atelier-site .at-nav{display:flex;align-items:center;gap:38px}
-.atelier-site .at-nav a,.atelier-site .at-nav button{font-size:12px;font-weight:600;transition:opacity .25s}
-.atelier-site .at-nav a:hover,.atelier-site .at-nav button:hover{opacity:.48}
-.atelier-site .at-nav .at-contact-link{border:1px solid var(--at-ink);padding:12px 18px}
-.atelier-site .at-menu-toggle{display:none}
-.atelier-site .at-hero{padding-top:85px}
-.atelier-site .at-hero-top{display:grid;grid-template-columns:1.35fr .65fr;align-items:end;gap:60px;padding-bottom:50px}
-.atelier-site .at-hero h1{font-weight:400;font-size:clamp(92px,12vw,215px);letter-spacing:-.105em;line-height:.77;margin-left:-.06em}
-.atelier-site .at-hero h1 span{display:block;color:var(--at-accent)}
-.atelier-site .at-hero-note{max-width:315px;margin-left:auto}
-.atelier-site .at-hero-note p{font:400 clamp(17px,1.6vw,24px)/1.35 'Cormorant Garamond Variable',serif;margin-top:22px}
-.atelier-site .at-hero-visual{height:min(62vw,690px);min-height:430px;position:relative;overflow:hidden;background:#b5aa95}
-.atelier-site .at-hero-visual img{width:100%;height:100%;object-fit:cover;object-position:center 47%}
-.atelier-site .at-hero-visual:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(20,24,19,.46),transparent 38%)}
-.atelier-site .at-image-label{position:absolute;bottom:32px;left:38px;right:38px;z-index:1;color:#f1ede4;display:flex;justify-content:space-between;align-items:end;gap:20px}
-.atelier-site .at-image-label strong{font:400 32px/1 'Cormorant Garamond Variable',serif}
-.atelier-site .at-image-label span{font:11px 'IBM Plex Mono',monospace}
-.atelier-site .at-intro{display:grid;grid-template-columns:1fr 2fr;gap:50px;padding-block:145px 160px}
-.atelier-site .at-intro h2{font:400 clamp(37px,5.2vw,82px)/1.05 'Cormorant Garamond Variable',serif;letter-spacing:-.035em;max-width:1000px}
-.atelier-site .at-intro h2 em{color:var(--at-accent);font-weight:400}
-.atelier-site .at-intro p{max-width:450px;color:var(--at-muted);margin-top:40px;font-size:15px;line-height:1.75}
-.atelier-site .at-section-head{display:flex;justify-content:space-between;align-items:end;gap:32px;padding-top:25px;margin-bottom:62px}
-.atelier-site .at-section-head h2{font-size:clamp(44px,6.7vw,105px);font-weight:400;letter-spacing:-.085em;line-height:1}
-.atelier-site .at-section-head p{max-width:300px;color:var(--at-muted);font-size:13px}
-.atelier-site .at-filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:30px}
-.atelier-site .at-filters button{border:1px solid var(--at-line);border-radius:100px;padding:10px 17px;font:500 11px 'IBM Plex Mono',monospace;transition:background .2s,color .2s,border-color .2s}
-.atelier-site .at-filters button[aria-pressed=true],.atelier-site .at-filters button:hover{background:var(--at-ink);color:var(--at-paper);border-color:var(--at-ink)}
-.atelier-site .at-project-grid{display:grid;grid-template-columns:1fr 1fr;gap:92px 32px}
-.atelier-site .at-project-card:nth-child(even){margin-top:130px}
-.atelier-site .at-project-card button{padding:0;text-align:left;width:100%;display:block}
-.atelier-site .at-project-card .at-project-image{aspect-ratio:1.12;overflow:hidden;background:#c9c7bb;position:relative}
-.atelier-site .at-project-card:nth-child(3n) .at-project-image{aspect-ratio:.9}
-.atelier-site .at-project-image img{width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
-.atelier-site .at-project-card button:hover img{transform:scale(1.045)}
-.atelier-site .at-project-image span{position:absolute;right:20px;bottom:20px;width:44px;height:44px;background:var(--at-paper);display:grid;place-items:center;border-radius:50%;font-size:23px}
-.atelier-site .at-project-meta{display:flex;justify-content:space-between;gap:20px;padding-top:17px;border-top:1px solid var(--at-ink);margin-top:17px}
-.atelier-site .at-project-meta h3{font:400 clamp(29px,3vw,47px)/1 'Cormorant Garamond Variable',serif}
-.atelier-site .at-project-meta span{font:10px 'IBM Plex Mono',monospace;text-align:right;color:var(--at-muted)}
-.atelier-site .at-material{margin-top:180px;background:#303b34;color:#eae8df;padding:100px 0}
-.atelier-site .at-material-grid{display:grid;grid-template-columns:.65fr 1.35fr;gap:7vw;align-items:center}
-.atelier-site .at-material-copy h2{font:400 clamp(53px,6vw,95px)/.96 'Cormorant Garamond Variable',serif;margin:45px 0 30px}
-.atelier-site .at-material-copy p{max-width:390px;font-size:15px;line-height:1.8;color:#c6cdc4}
-.atelier-site .at-material-copy .at-number{font:12px 'IBM Plex Mono',monospace;color:#b6bcac}
-.atelier-site .at-material-image{height:690px;max-height:65vw;overflow:hidden}
-.atelier-site .at-material-image img{width:100%;height:100%}
-.atelier-site .at-process{padding-top:145px;padding-bottom:150px}
-.atelier-site .at-process-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:70px}
-.atelier-site .at-process-head h2{font:400 clamp(52px,7vw,100px)/.95 'Cormorant Garamond Variable',serif}
-.atelier-site .at-process-head p{max-width:390px;align-self:end;line-height:1.75;color:var(--at-muted)}
-.atelier-site .at-process-list{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
-.atelier-site .at-process-list article{border-top:1px solid var(--at-ink);padding-top:18px}
-.atelier-site .at-process-list span{font:11px 'IBM Plex Mono',monospace;color:var(--at-accent)}
-.atelier-site .at-process-list h3{font:400 38px 'Cormorant Garamond Variable',serif;margin:50px 0 12px}
-.atelier-site .at-process-list p{font-size:13px;line-height:1.7;color:var(--at-muted);max-width:300px}
-.atelier-site .at-statement{background:var(--at-accent);color:#f2e9dd;padding:110px 0 100px}
-.atelier-site .at-statement p{font:400 clamp(54px,8vw,135px)/.94 'Cormorant Garamond Variable',serif;letter-spacing:-.04em;max-width:1270px}
-.atelier-site .at-statement .at-kicker{display:block;margin-bottom:45px}
-.atelier-site .at-footer{padding-top:100px;padding-bottom:35px}
-.atelier-site .at-footer h2{font-size:clamp(64px,10vw,160px);font-weight:400;letter-spacing:-.09em;line-height:1;margin-bottom:30px}
-.atelier-site .at-footer a.at-mail{display:inline-block;font:400 clamp(26px,4vw,56px) 'Cormorant Garamond Variable',serif;border-bottom:1px solid var(--at-ink);padding-bottom:8px}
-.atelier-site .at-footer-bottom{border-top:1px solid var(--at-line);margin-top:110px;padding-top:20px;display:flex;justify-content:space-between;gap:20px;font:11px 'IBM Plex Mono',monospace}
-.atelier-site .at-footer-bottom a{text-decoration:underline;text-underline-offset:4px}
-.atelier-site .at-dialog{width:min(1180px,calc(100vw - 32px));max-width:none!important;max-height:calc(100dvh - 32px)!important;background:var(--at-paper);color:var(--at-ink);overflow:auto}
-.atelier-site .at-dialog-top{display:flex;justify-content:space-between;align-items:center;padding:15px 24px;border-bottom:1px solid var(--at-line)}
-.atelier-site .at-dialog-top button{font-size:28px;line-height:1;padding:5px}
-.atelier-site .at-dialog-image{height:min(60vh,650px);position:relative;background:#acae9f}
-.atelier-site .at-dialog-image img{width:100%;height:100%}
-.atelier-site .at-gallery-controls{position:absolute;bottom:20px;right:20px;display:flex;gap:5px}
-.atelier-site .at-gallery-controls button{width:49px;height:49px;background:var(--at-paper);font-size:24px}
-.atelier-site .at-dialog-copy{padding:30px 34px 38px;display:grid;grid-template-columns:1fr 1fr;gap:30px}
-.atelier-site .at-dialog-copy h2{font:400 clamp(41px,5vw,70px)/1 'Cormorant Garamond Variable',serif;margin:12px 0}
-.atelier-site .at-dialog-copy p{line-height:1.7;max-width:470px;font-size:14px}
-.atelier-site .at-gallery-count{font:11px 'IBM Plex Mono',monospace;margin-top:17px}
-@media(max-width:900px){.atelier-site .at-shell{width:min(100% - 44px,1600px)}.atelier-site .at-hero{padding-top:65px}.atelier-site .at-hero-top{grid-template-columns:1fr;gap:42px}.atelier-site .at-hero-note{margin-left:0}.atelier-site .at-intro{grid-template-columns:1fr;gap:35px;padding-block:105px}.atelier-site .at-material-grid{grid-template-columns:1fr;gap:50px}.atelier-site .at-material-image{height:560px;max-height:none}.atelier-site .at-process-list{gap:15px}}
-@media(max-width:700px){.atelier-site .at-header{height:74px}.atelier-site .at-brand{font-size:24px}.atelier-site .at-menu-toggle{display:block;font:11px 'IBM Plex Mono',monospace;border:1px solid var(--at-ink);padding:10px 12px}.atelier-site .at-nav{display:none;position:absolute;top:74px;left:-22px;right:-22px;background:var(--at-paper);padding:30px 22px 38px;border-bottom:1px solid var(--at-ink);flex-direction:column;align-items:stretch;gap:23px}.atelier-site .at-nav[data-open=true]{display:flex}.atelier-site .at-nav a,.atelier-site .at-nav button{font-size:17px;text-align:left}.atelier-site .at-nav .at-contact-link{text-align:center}.atelier-site .at-hero{padding-top:63px}.atelier-site .at-hero h1{font-size:clamp(68px,17vw,110px)}.atelier-site .at-hero-top{padding-bottom:34px}.atelier-site .at-hero-visual{min-height:520px;height:70vh}.atelier-site .at-image-label{left:20px;right:20px;bottom:22px}.atelier-site .at-image-label strong{font-size:26px}.atelier-site .at-intro{padding-block:90px 100px}.atelier-site .at-intro h2{font-size:48px}.atelier-site .at-section-head{display:block;margin-bottom:35px}.atelier-site .at-section-head p{margin-top:15px}.atelier-site .at-project-grid{grid-template-columns:1fr;gap:55px}.atelier-site .at-project-card:nth-child(even){margin-top:0}.atelier-site .at-project-card .at-project-image,.atelier-site .at-project-card:nth-child(3n) .at-project-image{aspect-ratio:1.06}.atelier-site .at-material{margin-top:100px;padding:80px 0}.atelier-site .at-material-image{height:420px}.atelier-site .at-process{padding-block:100px}.atelier-site .at-process-head{grid-template-columns:1fr;gap:20px}.atelier-site .at-process-list{grid-template-columns:1fr;gap:40px}.atelier-site .at-process-list h3{margin-top:25px}.atelier-site .at-statement{padding:80px 0}.atelier-site .at-statement p{font-size:53px}.atelier-site .at-footer{padding-top:75px}.atelier-site .at-footer-bottom{margin-top:80px;flex-direction:column}.atelier-site .at-dialog-copy{grid-template-columns:1fr}.atelier-site .at-dialog-image{height:48vh}}
+.project-site.atelier-site {
+  --at-paper: #f6f5f0;
+  --at-ink: #232522;
+  --at-muted: #545850;
+  --at-line: #c1c3ba;
+  --at-accent: #ac4129;
+  --at-header: clamp(78px, 11svh, 110px);
+  --at-mono: 'IBM Plex Mono', monospace;
+  background: var(--at-paper);
+  color: var(--at-ink);
+  font-family: 'DM Sans Variable', sans-serif;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.atelier-site button {
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.atelier-site .at-shell {
+  width: min(92%, 1720px);
+  margin-inline: auto;
+}
+.atelier-site .at-kicker {
+  font: 500 12px/1.4 var(--at-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.atelier-site .at-rule {
+  border-top: 1px solid var(--at-line);
+}
+.atelier-site .at-header {
+  min-height: var(--at-header);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--at-ink);
+  position: relative;
+  z-index: 10;
+}
+.atelier-site .at-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  font-weight: 650;
+  font-size: clamp(24px, 2.4vw, 36px);
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+.atelier-site .at-brand svg {
+  width: 1.15em;
+  color: var(--at-accent);
+}
+.atelier-site .at-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 3vw, 54px);
+}
+.atelier-site .at-nav a {
+  font-size: clamp(13px, 1.05vw, 17px);
+  font-weight: 550;
+  transition:
+    color 0.25s,
+    background 0.25s;
+}
+.atelier-site .at-nav a:hover {
+  color: var(--at-accent);
+}
+.atelier-site .at-contact-link svg {
+  vertical-align: -0.2em;
+  margin-left: 0.4em;
+}
+.atelier-site .at-nav .at-contact-link {
+  background: var(--at-ink);
+  color: var(--at-paper);
+  padding: 12px 21px;
+}
+.atelier-site .at-nav .at-contact-link:hover {
+  background: var(--at-accent);
+}
+.atelier-site .at-menu-toggle {
+  display: none;
+}
+
+/* A drawing sheet with one large photographic plate. */
+.atelier-site .at-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  grid-template-rows: 1fr auto;
+  min-height: min(1040px, 100svh - var(--at-header));
+  padding-block: clamp(24px, 3.8svh, 55px) 20px;
+  border-bottom: 1px solid var(--at-line);
+}
+.atelier-site .at-cover-copy {
+  align-self: center;
+  padding: clamp(20px, 4.2svh, 70px) 0;
+}
+.atelier-site .at-cover-copy .at-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(10px, 0.9vw, 15px);
+}
+.atelier-site .at-cover-copy .at-kicker:before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--at-accent);
+}
+.atelier-site .at-hero h1 {
+  font-size: min(9.25vw, 16svh, 174px);
+  font-weight: 440;
+  line-height: 0.98;
+  letter-spacing: -0.068em;
+  word-spacing: 0.04em;
+  margin: 0.32em 0 0.28em -0.05em;
+  animation: at-ink 0.9s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+.atelier-site .at-hero h1 span {
+  display: block;
+  color: var(--at-accent);
+  animation: at-ink 0.85s 0.1s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+.atelier-site .at-cover-copy p {
+  width: min(86%, 36ch);
+  font-size: clamp(15px, 1.28vw, 22px);
+  line-height: 1.55;
+  letter-spacing: -0.02em;
+  color: var(--at-muted);
+}
+.atelier-site .at-index-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 44px;
+  margin-top: clamp(16px, 3.5svh, 48px);
+  font-size: clamp(14px, 1.15vw, 19px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  border-bottom: 1px solid;
+}
+.atelier-site .at-index-link:hover {
+  color: var(--at-accent);
+}
+.atelier-site .at-index-link span {
+  font-size: 1.25em;
+  transition: transform 0.28s;
+}
+.atelier-site .at-index-link:hover span {
+  transform: translateY(4px);
+}
+.atelier-site .at-drawing {
+  display: flex;
+  gap: 20px;
+  align-items: end;
+  color: var(--at-muted);
+  padding-bottom: 10px;
+  font: 11px/1.4 var(--at-mono);
+  text-transform: uppercase;
+}
+.atelier-site .at-drawing svg {
+  width: clamp(100px, 10vw, 170px);
+  color: var(--at-accent);
+}
+.atelier-site .at-drawing svg path:not(:first-child) {
+  stroke-dasharray: 240;
+  animation: at-draw 1.6s ease both;
+}
+.atelier-site .at-plate {
+  position: relative;
+  grid-area: 1 / 2 / 3;
+  display: grid;
+  gap: 13px;
+  grid-template-rows: minmax(370px, 1fr) auto;
+}
+.atelier-site .at-plate:before,
+.atelier-site .at-plate:after {
+  content: '+';
+  position: absolute;
+  left: -26px;
+  top: -9px;
+  font: 20px/1 var(--at-mono);
+}
+.atelier-site .at-plate:after {
+  top: auto;
+  bottom: 48px;
+}
+.atelier-site .at-hero-visual {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: #c7b9a2;
+  overflow: hidden;
+}
+.atelier-site .at-hero-visual img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-position: center 55%;
+  animation: at-proof 0.95s cubic-bezier(0.16, 0.78, 0.2, 1) both;
+  transition: scale 0.7s ease;
+}
+.atelier-site .at-hero-visual:hover img {
+  scale: 1.04;
+}
+.atelier-site .at-hero-visual span {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  aspect-ratio: 1;
+  background: var(--at-paper);
+  font-size: 28px;
+  transition:
+    color 0.25s,
+    background 0.25s;
+}
+.atelier-site .at-legend,
+.atelier-site .at-legend > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.atelier-site .at-legend > div {
+  flex: 1;
+  gap: clamp(10px, 2vw, 34px);
+}
+.atelier-site .at-legend span {
+  font: clamp(11px, 1vw, 16px) / 1.3 var(--at-mono);
+  white-space: nowrap;
+  color: var(--at-accent);
+}
+.atelier-site .at-legend strong {
+  font-size: clamp(15px, 1.3vw, 23px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.atelier-site .at-legend button {
+  flex: none;
+  padding: 0;
+  width: 46px;
+  aspect-ratio: 1;
+  border: 1px solid var(--at-line);
+  font-size: 22px;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.atelier-site .at-legend button:hover,
+.atelier-site .at-hero-visual:hover span {
+  background: var(--at-ink);
+  color: var(--at-paper);
+}
+@keyframes at-ink {
+  from {
+    opacity: 0;
+    transform: translateX(-0.15em);
+  }
+}
+@keyframes at-proof {
+  from {
+    transform: scale(1.09);
+    clip-path: inset(0 75% 0 0);
+  }
+  to {
+    transform: scale(1);
+    clip-path: inset(0);
+  }
+}
+@keyframes at-draw {
+  from {
+    stroke-dashoffset: 240;
+  }
+}
+@media (min-width: 701px) and (max-width: 970px) {
+  .atelier-site .at-drawing {
+    flex-direction: column;
+    align-items: start;
+    gap: 6px;
+  }
+  .atelier-site .at-hero {
+    min-height: min(82vw, 100svh - var(--at-header));
+  }
+}
+@media (max-width: 700px) {
+  .project-site.atelier-site {
+    --at-header: 68px;
+  }
+  .atelier-site .at-shell {
+    width: 90%;
+  }
+  .atelier-site .at-menu-toggle {
+    display: block;
+    font: 12px var(--at-mono);
+    border: 1px solid var(--at-ink);
+    padding: 12px 14px;
+  }
+  .atelier-site .at-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: -5vw;
+    right: -5vw;
+    background: var(--at-paper);
+    padding: 24px 5vw 36px;
+    border-block: 1px solid var(--at-ink);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 11px;
+  }
+  .atelier-site .at-nav[data-open='true'] {
+    display: flex;
+  }
+  .atelier-site .at-nav a {
+    font-size: 17px;
+    padding-block: 10px;
+  }
+  .atelier-site .at-nav .at-contact-link {
+    text-align: center;
+  }
+  .atelier-site .at-hero {
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 10px;
+  }
+  .atelier-site .at-cover-copy {
+    width: 100%;
+    padding: 24px 0 20px;
+  }
+  .atelier-site .at-cover-copy .at-kicker {
+    font-size: 10px;
+  }
+  .atelier-site .at-hero h1 {
+    font-size: min(16vw, 86px);
+    margin: 0.23em 0 0.26em -0.04em;
+  }
+  .atelier-site .at-cover-copy p {
+    width: min(92%, 45ch);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .atelier-site .at-index-link {
+    margin-top: 5px;
+  }
+  .atelier-site .at-drawing {
+    position: absolute;
+    right: 0;
+    top: 70px;
+    padding-bottom: 0;
+  }
+  .atelier-site .at-drawing svg {
+    width: min(23vw, 115px);
+  }
+  .atelier-site .at-drawing span,
+  .atelier-site .at-plate:after,
+  .atelier-site .at-plate:before {
+    display: none;
+  }
+  .atelier-site .at-plate {
+    flex: 1;
+    grid-template-rows: minmax(236px, 1fr) auto;
+    gap: 9px;
+  }
+  .atelier-site .at-hero-visual span {
+    right: 12px;
+    bottom: 12px;
+    width: 42px;
+    font-size: 21px;
+  }
+  .atelier-site .at-legend button {
+    width: 44px;
+  }
+  .atelier-site .at-legend > div {
+    display: grid;
+    gap: 3px;
+  }
+  .atelier-site .at-legend strong {
+    font-size: 15px;
+  }
+}
+.atelier-site .at-intro {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 50px;
+  padding-block: 145px 160px;
+}
+.atelier-site .at-intro h2 {
+  font:
+    400 clamp(37px, 5.2vw, 82px) / 1.05 'Cormorant Garamond Variable',
+    serif;
+  letter-spacing: -0.035em;
+  max-width: 1000px;
+}
+.atelier-site .at-intro h2 em {
+  color: var(--at-accent);
+  font-weight: 400;
+}
+.atelier-site .at-intro p {
+  max-width: 450px;
+  color: var(--at-muted);
+  margin-top: 40px;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.atelier-site .at-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 32px;
+  padding-top: 25px;
+  margin-bottom: 62px;
+}
+.atelier-site .at-section-head h2 {
+  font-size: clamp(44px, 6.7vw, 105px);
+  font-weight: 400;
+  letter-spacing: -0.066em;
+  line-height: 1;
+}
+.atelier-site .at-section-head p {
+  max-width: 300px;
+  color: var(--at-muted);
+  font-size: 13px;
+}
+.atelier-site .at-filters {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+.atelier-site .at-filters button {
+  border: 1px solid var(--at-line);
+  border-radius: 100px;
+  padding: 10px 17px;
+  font:
+    500 11px 'IBM Plex Mono',
+    monospace;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.atelier-site .at-filters button[aria-pressed='true'],
+.atelier-site .at-filters button:hover {
+  background: var(--at-ink);
+  color: var(--at-paper);
+  border-color: var(--at-ink);
+}
+.atelier-site .at-project-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 92px 32px;
+}
+.atelier-site .at-project-card:nth-child(even) {
+  margin-top: 130px;
+}
+.atelier-site .at-project-card button {
+  padding: 0;
+  text-align: left;
+  width: 100%;
+  display: block;
+}
+.atelier-site .at-project-card .at-project-image {
+  aspect-ratio: 1.12;
+  overflow: hidden;
+  background: #c9c7bb;
+  position: relative;
+}
+.atelier-site .at-project-card:nth-child(3n) .at-project-image {
+  aspect-ratio: 0.9;
+}
+.atelier-site .at-project-image img {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.atelier-site .at-project-card button:hover img {
+  transform: scale(1.045);
+}
+.atelier-site .at-project-image span {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  width: 44px;
+  height: 44px;
+  background: var(--at-paper);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 23px;
+}
+.atelier-site .at-project-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 17px;
+  border-top: 1px solid var(--at-ink);
+  margin-top: 17px;
+}
+.atelier-site .at-project-meta h3 {
+  font:
+    400 clamp(29px, 3vw, 47px) / 1 'Cormorant Garamond Variable',
+    serif;
+}
+.atelier-site .at-project-meta span {
+  font:
+    10px 'IBM Plex Mono',
+    monospace;
+  text-align: right;
+  color: var(--at-muted);
+}
+.atelier-site .at-material {
+  margin-top: 180px;
+  background: #303b34;
+  color: #eae8df;
+  padding: 100px 0;
+}
+.atelier-site .at-material-grid {
+  display: grid;
+  grid-template-columns: 0.65fr 1.35fr;
+  gap: 7vw;
+  align-items: center;
+}
+.atelier-site .at-material-copy h2 {
+  font:
+    400 clamp(53px, 6vw, 95px) / 0.96 'Cormorant Garamond Variable',
+    serif;
+  margin: 45px 0 30px;
+}
+.atelier-site .at-material-copy p {
+  max-width: 390px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: #c6cdc4;
+}
+.atelier-site .at-material-copy .at-number {
+  font:
+    12px 'IBM Plex Mono',
+    monospace;
+  color: #b6bcac;
+}
+.atelier-site .at-material-image {
+  height: 690px;
+  max-height: 65vw;
+  overflow: hidden;
+}
+.atelier-site .at-material-image img {
+  width: 100%;
+  height: 100%;
+}
+.atelier-site .at-process {
+  padding-top: 145px;
+  padding-bottom: 150px;
+}
+.atelier-site .at-process-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 70px;
+}
+.atelier-site .at-process-head h2 {
+  font:
+    400 clamp(52px, 7vw, 100px) / 0.95 'Cormorant Garamond Variable',
+    serif;
+}
+.atelier-site .at-process-head p {
+  max-width: 390px;
+  align-self: end;
+  line-height: 1.75;
+  color: var(--at-muted);
+}
+.atelier-site .at-process-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+.atelier-site .at-process-list article {
+  border-top: 1px solid var(--at-ink);
+  padding-top: 18px;
+}
+.atelier-site .at-process-list span {
+  font:
+    11px 'IBM Plex Mono',
+    monospace;
+  color: var(--at-accent);
+}
+.atelier-site .at-process-list h3 {
+  font:
+    400 38px 'Cormorant Garamond Variable',
+    serif;
+  margin: 50px 0 12px;
+}
+.atelier-site .at-process-list p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--at-muted);
+  max-width: 300px;
+}
+.atelier-site .at-statement {
+  background: var(--at-accent);
+  color: #f2e9dd;
+  padding: 110px 0 100px;
+}
+.atelier-site .at-statement p {
+  font:
+    400 clamp(54px, 8vw, 135px) / 0.94 'Cormorant Garamond Variable',
+    serif;
+  letter-spacing: -0.04em;
+  max-width: 1270px;
+}
+.atelier-site .at-statement .at-kicker {
+  display: block;
+  margin-bottom: 45px;
+}
+.atelier-site .at-footer {
+  padding-top: 100px;
+  padding-bottom: 35px;
+}
+.atelier-site .at-footer h2 {
+  font-size: clamp(44px, 10vw, 160px);
+  font-weight: 400;
+  letter-spacing: -0.064em;
+  line-height: 1;
+  margin-block: 24px 30px;
+}
+.atelier-site .at-footer a.at-mail {
+  display: inline-block;
+  font:
+    400 clamp(26px, 4vw, 56px) 'Cormorant Garamond Variable',
+    serif;
+  border-bottom: 1px solid var(--at-ink);
+  padding-bottom: 8px;
+}
+.atelier-site .at-footer-bottom {
+  border-top: 1px solid var(--at-line);
+  margin-top: 110px;
+  padding-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  font:
+    11px 'IBM Plex Mono',
+    monospace;
+}
+.atelier-site .at-footer-bottom a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.atelier-site .at-dialog {
+  width: min(1180px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  background: var(--at-paper);
+  color: var(--at-ink);
+  overflow: auto;
+}
+.atelier-site .at-dialog-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--at-paper);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 24px;
+  border-bottom: 1px solid var(--at-line);
+}
+.atelier-site .at-dialog-top button {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 28px;
+  line-height: 1;
+  padding: 5px;
+}
+.atelier-site .at-dialog-image {
+  overflow: hidden;
+  height: min(60vh, 650px);
+  position: relative;
+  background: #acae9f;
+}
+.atelier-site .at-study-view {
+  overflow: hidden;
+  height: 100%;
+  animation: at-ink 0.35s ease both;
+}
+.atelier-site .at-dialog-image[data-study='detail'] img {
+  transform: scale(1.7);
+  filter: grayscale(1);
+}
+.atelier-site .at-dialog-image[data-study='palette'] {
+  display: grid;
+  grid-template-columns: 1fr minmax(85px, 21%);
+}
+.atelier-site .at-palette {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  background: var(--at-paper);
+  padding: 12px;
+}
+.atelier-site .at-palette > div {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 4px;
+  color: var(--at-ink);
+  font: 11px var(--at-mono);
+}
+.atelier-site [data-study='palette'] .at-gallery-controls {
+  right: auto;
+  left: 14px;
+}
+.atelier-site .at-dialog-image img {
+  width: 100%;
+  height: 100%;
+}
+.atelier-site .at-gallery-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 5px;
+}
+.atelier-site .at-gallery-controls button {
+  width: 49px;
+  height: 49px;
+  background: var(--at-paper);
+  font-size: 24px;
+}
+.atelier-site .at-dialog-copy {
+  padding: 30px 34px 38px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+.atelier-site .at-dialog-copy h2 {
+  font:
+    400 clamp(41px, 5vw, 70px) / 1 'Cormorant Garamond Variable',
+    serif;
+  margin: 12px 0;
+}
+.atelier-site .at-dialog-copy p {
+  line-height: 1.7;
+  max-width: 470px;
+  font-size: 14px;
+}
+.atelier-site .at-gallery-count {
+  font:
+    11px 'IBM Plex Mono',
+    monospace;
+  margin-top: 17px;
+}
+@media (max-width: 900px) {
+  .atelier-site .at-intro {
+    grid-template-columns: 1fr;
+    gap: 35px;
+    padding-block: 105px;
+  }
+  .atelier-site .at-material-grid {
+    grid-template-columns: 1fr;
+    gap: 50px;
+  }
+  .atelier-site .at-material-image {
+    height: 560px;
+    max-height: none;
+  }
+  .atelier-site .at-process-list {
+    gap: 15px;
+  }
+}
+@media (max-width: 700px) {
+  .atelier-site .at-intro {
+    padding-block: 90px 100px;
+  }
+  .atelier-site .at-footer h2 {
+    font-size: 14vw;
+  }
+  .atelier-site .at-material-copy h2 {
+    font-size: 12vw;
+  }
+  .atelier-site .at-project-meta {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .atelier-site .at-project-meta span {
+    text-align: left;
+  }
+  .atelier-site .at-project-meta span br {
+    display: none;
+  }
+  .atelier-site .at-project-meta span br + span:before {
+    content: ' / ';
+  }
+  .atelier-site .at-filters {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .atelier-site .at-filters button {
+    min-height: 44px;
+  }
+  .atelier-site .at-intro h2 {
+    font-size: min(12vw, 48px);
+  }
+  .atelier-site .at-section-head {
+    display: block;
+    margin-bottom: 35px;
+  }
+  .atelier-site .at-section-head p {
+    margin-top: 15px;
+  }
+  .atelier-site .at-project-grid {
+    grid-template-columns: 1fr;
+    gap: 55px;
+  }
+  .atelier-site .at-project-card:nth-child(even) {
+    margin-top: 0;
+  }
+  .atelier-site .at-project-card .at-project-image,
+  .atelier-site .at-project-card:nth-child(3n) .at-project-image {
+    aspect-ratio: 1.06;
+  }
+  .atelier-site .at-material {
+    margin-top: 100px;
+    padding: 80px 0;
+  }
+  .atelier-site .at-material-image {
+    height: 420px;
+  }
+  .atelier-site .at-process {
+    padding-block: 100px;
+  }
+  .atelier-site .at-process-head {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .atelier-site .at-process-list {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .atelier-site .at-process-list h3 {
+    margin-top: 25px;
+  }
+  .atelier-site .at-statement {
+    padding: 80px 0;
+  }
+  .atelier-site .at-statement p {
+    font-size: min(12vw, 53px);
+  }
+  .atelier-site .at-footer {
+    padding-top: 75px;
+  }
+  .atelier-site .at-footer-bottom {
+    margin-top: 80px;
+    flex-direction: column;
+  }
+  .atelier-site .at-dialog-copy {
+    grid-template-columns: 1fr;
+  }
+  .atelier-site .at-dialog-image {
+    height: 48vh;
+  }
+}
+@supports (animation-timeline: view()) {
+  .atelier-site .at-project-card {
+    animation: at-plate-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 65%;
+  }
+  @keyframes at-plate-rise {
+    from {
+      transform: translateY(22px);
+    }
+  }
+}
