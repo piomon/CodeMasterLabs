@@ -2,7 +2,7 @@
 
 Procedura dotyczy działającej instalacji utworzonej przez `vps/manage.py` dla domeny `codemasterlabs.pl`. Obraz wymaga Linuksa x86_64. Na serwerze muszą być Git, Python 3.10+, systemd, curl, Docker Compose i działająca usługa z ClamAV. Skrypt sprawdza istniejące pliki w `/etc/codemaster`, źródła w `/opt/codemaster/releases`, wolumeny w `/var/lib/codemaster`, obrazy, historię migracji SQLite i lokalny vhost HTTPS. Brak zgodności kończy procedurę przed przełączeniem. Osobnej procedury wymagają instalacje z innym układem Compose lub zmiany schematu.
 
-Zapewnij co najmniej 12 GiB wolnego miejsca w katalogu Dockera oraz miejsce na spójną kopię bazy i plików, jej rozpakowanie i raporty. Budowanie i testy odbywają się przy aktywnej witrynie. Zaplanuj przerwę na czas kopii SQLite, mediów i prywatnych załączników oraz drugą przy wymianie kontenera aplikacji. Czas kopiowania zależy od wielkości plików. Skrypt korzysta z istniejącej konfiguracji Restic, jeśli została skonfigurowana. Nie usuwa starszych kopii.
+Zapewnij co najmniej 12 GiB wolnego miejsca w katalogu Dockera oraz miejsce na spójną kopię bazy i plików, jej rozpakowanie i raporty. Budowanie i testy odbywają się przy aktywnej witrynie. Zaplanuj przerwę na czas kopii SQLite, mediów i prywatnych załączników oraz drugą przy wymianie skanera i aplikacji. Podczas rozruchu ClamAV załączniki mogą być niedostępne. Czas kopiowania zależy od wielkości plików. Skrypt korzysta z istniejącej konfiguracji Restic, jeśli została skonfigurowana. Nie usuwa starszych kopii.
 
 ## Uruchomienie
 
@@ -44,11 +44,11 @@ sudo bash -ec 'cd /var/lib/codemaster-evidence && tail -n 40 "$(ls -t codemaster
 ## Weryfikacja i powrót do poprzedniego obrazu
 
 1. Skrypt sprawdza czysty katalog Git, weryfikuje tożsamość bieżącego obrazu i mierzy, czy serwis jest publiczny, czy chroniony hasłem.
-2. Buduje nowe obrazy aplikacji i narzędzi z przypiętego pliku zależności. Uruchamia audyt npm, testy, kontrolę typów, build, SBOM i skan Trivy. Kontroluje też dotychczasowy obraz ClamAV.
+2. Buduje nowe obrazy aplikacji i narzędzi z przypiętego pliku zależności. Uruchamia audyt npm, testy, kontrolę typów, build, SBOM i skan Trivy. Buduje i skanuje również nowy obraz ClamAV.
 3. Uruchamia Playwright względem nowego obrazu z osobną bazą i syntetycznym kontem. Tylko ta jednorazowa baza otrzymuje migracje i dane testowe.
 4. Przed przełączeniem tworzy kopię aktualnej bazy oraz plików i sprawdza sumę, integralność SQLite i najważniejsze trasy nowego obrazu na odtworzonej kopii. Dla publicznej witryny uruchamia też kontrolę konfiguracji i kompletności wpisów CMS na kopii.
-5. Przełącza aplikację zachowując istniejący ClamAV, Nginx, domenę, tryb dostępu, dane, konta, pliki środowiska produkcji i harmonogramy systemd. Weryfikuje obrazy, treść HTTP oraz HTTPS z lokalnym adresem i prawidłową nazwą domeny. Test zewnętrznego DNS pozostaje poza zakresem lokalnej próby.
-6. Gdy kontrola po przełączeniu wykaże problem, skrypt ponownie uruchamia poprzedni obraz z dotychczasową konfiguracją. Zachowuje bieżącą bazę, również zgłoszenia zapisane podczas testu. Po gwałtownym przerwaniu operacji plik `/etc/codemaster/upgrade.pending.json` pozwala wznowić powrót przy następnym uruchomieniu BOX-u.
+5. Przełącza ClamAV i aplikację, zachowując wolumen sygnatur, Nginx, domenę, tryb dostępu, dane, konta, pliki środowiska produkcji i harmonogramy systemd. Weryfikuje obrazy, treść HTTP oraz HTTPS z lokalnym adresem i prawidłową nazwą domeny. Test zewnętrznego DNS pozostaje poza zakresem lokalnej próby.
+6. Gdy kontrola po przełączeniu wykaże problem, skrypt ponownie uruchamia poprzednie obrazy aplikacji i skanera z dotychczasową konfiguracją. Zachowuje bieżącą bazę, również zgłoszenia zapisane podczas testu. Po gwałtownym przerwaniu operacji plik `/etc/codemaster/upgrade.pending.json` pozwala wznowić powrót przy następnym uruchomieniu BOX-u.
 
 | Wynik | Znaczenie |
 | --- | --- |

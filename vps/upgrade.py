@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """In-place application update for an existing CodeMaster Compose installation.
 
-Build and test against isolated data before replacing only the app. Do not change
+Build and test against isolated data before replacing the app and antivirus. Do not change
 the host, publish private previews, migrate real data, reseed or reset accounts.
 """
 from __future__ import annotations
@@ -20,6 +20,7 @@ import signal
 import sqlite3
 import sys
 import tempfile
+import time
 import urllib.request
 
 # A checkout containing Python caches no longer matches the pristine input.
@@ -62,6 +63,8 @@ def verify_checkout(commit):
 
 
 def validate_images(state):
+    if 'clamav_id' in state:
+        require(ops.image_id(state['clamav_image']) == state['clamav_id'], 'ClamAV image ID changed')
     for kind in ('app', 'ops'):
         require(ops.image_id(state[kind + '_image']) == state[kind + '_id'],
                 f'Image ID changed for {kind}')
@@ -149,7 +152,7 @@ def assemble(old, commit, fingerprint):
         'root': str(ops.ROOT), 'release': release, 'source_fingerprint': fingerprint,
         'git_commit': commit, 'commercial_release_ready': False,
         'node_image': ops.pinned_image('cgr.dev/chainguard/wolfi-base:latest'),
-        'clamav_image': old['clamav_image'], 'playwright_version': version,
+        'clamav_image': f'codemaster:clamav-{release}', 'playwright_version': version,
         'playwright_image': ops.pinned_image(f'mcr.microsoft.com/playwright:v{version}-noble'),
         'previous': {k: v for k, v in old.items() if k != 'previous'},
     }
@@ -162,6 +165,10 @@ def assemble(old, commit, fingerprint):
                  '--build-arg', 'NEXT_PUBLIC_SERVER_URL=' + ORIGIN, '-t', tag, ops.ROOT])
         candidate[kind + '_image'] = tag
         candidate[kind + '_id'] = ops.image_id(tag)
+    ops.run(['docker', 'build', '--no-cache', '-f', ops.ROOT / 'Dockerfile.clamav.production',
+             '--build-arg', 'CLAMAV_BASE=clamav/clamav@sha256:46eb6eaa5c37f92e472b9347090a5bb09f6d2ed57a0fce36af0843ddea98eddd',
+             '-t', candidate['clamav_image'], ops.ROOT])
+    candidate['clamav_id'] = ops.image_id(candidate['clamav_image'])
     validate_source(candidate)
     ops.evidence('docker-build', 'PASS', {'app': candidate['app_id'], 'ops': candidate['ops_id'],
                  'commit': commit, 'lockSHA256': ops.file_hash(ops.ROOT / 'package-lock.json')},
@@ -219,6 +226,8 @@ def try_restored_copy(archive, old, candidate, exposure):
 def start_app(state):
     validate_images(state)
     ops.run(ops.compose(state) + ['up', '-d', '--no-build', '--pull', 'never', '--no-deps',
+                                 '--wait', '--wait-timeout', '600', 'clamav'])
+    ops.run(ops.compose(state) + ['up', '-d', '--no-build', '--pull', 'never', '--no-deps',
                                  '--wait', '--wait-timeout', '180', 'codemaster'])
 
 
@@ -252,7 +261,7 @@ def cutover(old, candidate, exposure):
     validate_images(candidate)
     original = DEPLOY.read_text()
     values = ops.read_env(DEPLOY)
-    for key in ('APP_IMAGE', 'OPS_IMAGE', 'NODE_IMAGE', 'PLAYWRIGHT_IMAGE'):
+    for key in ('APP_IMAGE', 'OPS_IMAGE', 'NODE_IMAGE', 'PLAYWRIGHT_IMAGE', 'CLAMAV_IMAGE'):
         values[key] = candidate[key.lower()]
     ops.atomic(PENDING, json.dumps({'old': old, 'newRelease': candidate['release'],
                                     'deploy': original, 'exposure': exposure}))
@@ -298,10 +307,24 @@ def upgrade(commit):
     fingerprint = ops.stage_source()
     step('2/7  Budowa app i ops, audyt npm, testy, kompilacja')
     candidate = assemble(old, commit, fingerprint)
-    step('3/7  Skan obrazów aplikacji, ops i obecnego ClamAV')
+    step('3/7  Skan obrazów aplikacji, ops i nowego ClamAV')
     ops.scan_image(candidate)
     step('4/7  Testy Playwright nowego obrazu na jednorazowej bazie')
-    ops.acceptance(candidate)
+    validate_images(candidate)
+    # Separate signatures and DNS name. Production keeps its live scanner during QA.
+    host = 'cm-av-test-' + secrets.token_hex(6)
+    ops.run(['docker', 'run', '-d', '--name', host, '--network', 'codemaster_default',
+             '--security-opt', 'no-new-privileges:true', '--init', candidate['clamav_id']])
+    try:
+        for _ in range(120):
+            if ops.run(['docker', 'exec', host, 'clamdscan', '--ping=1'], check=False, capture=True).returncode == 0:
+                break
+            time.sleep(5)
+        else:
+            raise RuntimeError('Test ClamAV did not become ready')
+        ops.acceptance(candidate, scanner_host=host)
+    finally:
+        ops.run(['docker', 'rm', '-fv', host], check=False, capture=True)
     with lock('operations'):
         def unchanged():
             require(ops.state() == old and ops.runtime_stamp(old) == stamp

@@ -39,7 +39,7 @@ class UpgradeTests(unittest.TestCase):
                         app_id='app1', ops_id='ops1', clamav_image='clam:v1', node_image='node:v1',
                         source_fingerprint='sha1', playwright_image='browser:v1')
         self.new = dict(self.old, release='v2', app_image='app:v2', ops_image='ops:v2',
-                        app_id='app2', ops_id='ops2', source_fingerprint='sha2')
+                        app_id='app2', ops_id='ops2', clamav_image='clam:v2', clamav_id='clam2', source_fingerprint='sha2')
         self.mounts = []
         for src, dst in [('data', '/data'), ('media', '/app/media'), ('private', '/app/private-uploads'),
                          ('quarantine', '/app/quarantine')]:
@@ -64,7 +64,7 @@ class UpgradeTests(unittest.TestCase):
         self.validate_source = stack.enter_context(patch.object(upgrade, 'validate_source', return_value=ROOT))
         self.image = stack.enter_context(patch.object(ops, 'image_id', side_effect={
             'app:v1': 'app1', 'app:v2': 'app2', 'ops:v1': 'ops1', 'ops:v2': 'ops2',
-            'clam:v1': 'clam1'}.__getitem__))
+            'clam:v2': 'clam2', 'clam:v1': 'clam1'}.__getitem__))
         self.inspect = stack.enter_context(patch.object(upgrade, 'inspect_service',
                                                        return_value=json.dumps(self.mounts)))
         self.start = stack.enter_context(patch.object(upgrade, 'start_app'))
@@ -97,6 +97,7 @@ class UpgradeTests(unittest.TestCase):
         self.start.assert_called_once_with(self.new)
         self.assertEqual(ops.state()['release'], 'v2')
         self.assertEqual(ops.state()['access'], 'public')
+        self.assertEqual(ops.read_env(upgrade.DEPLOY)['CLAMAV_IMAGE'], 'clam:v2')
         self.assertEqual(ops.read_env(upgrade.DEPLOY)['OPS_IMAGE'], 'ops:v2')
         self.assertEqual(ops.read_env(upgrade.DEPLOY)['CM_APP_PORT'], '3000')
         self.assertEqual(ops.ENV.read_text(), self.env)
@@ -190,9 +191,10 @@ class UpgradeTests(unittest.TestCase):
         with patch.object(ops, 'run', side_effect=docker), patch.object(ops, 'health'), \
                 patch.object(ops, 'app_run'), patch.object(ops.os, 'chown'), \
                 patch.object(ops, 'image_id', return_value=self.new['app_id']):
-            ops.acceptance(self.new)
+            ops.acceptance(self.new, scanner_host='test-av')
         self.assertEqual(len(snapshots), 4)
         for env in snapshots:
+            self.assertEqual(env['CLAMAV_HOST'], 'test-av')
             self.assertEqual(env['E2E_DATABASE_IS_DISPOSABLE'], 'true')
             self.assertNotIn('OTHER_SECRET', env)
             self.assertNotIn('ALERT_WEBHOOK_URL', env)
@@ -209,6 +211,7 @@ class UpgradeTests(unittest.TestCase):
                 patch.object(upgrade, 'assemble', return_value=self.new), \
                 patch.object(ops, 'scan_image'), patch.object(ops, 'backup') as backup, \
                 patch.object(ops, 'acceptance', side_effect=RuntimeError('test failed')):
+            command.return_value.returncode = 0
             command.return_value.stdout = '/docker'
             disk.return_value.free = 20 * 1024**3
             with self.assertRaisesRegex(RuntimeError, 'test failed'):

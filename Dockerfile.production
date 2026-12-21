@@ -1,16 +1,19 @@
 # NODE_IMAGE is resolved to an immutable digest by INSTALL-VPS.sh.
 ARG NODE_IMAGE=invalid.invalid/codemaster-runtime-base-required
 ARG PLAYWRIGHT_IMAGE=invalid.invalid/codemaster-playwright-image-required
+# Official Node 24.24.0, glibc build. Copy only the runtime into Wolfi.
+FROM node:24.24.0-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS runtime-node
 FROM ${NODE_IMAGE} AS dependencies
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1 NPM_CONFIG_UPDATE_NOTIFIER=false
 
 # Wolfi toolchain used for reproducible dependency installation/build.
-RUN apk add --no-cache \
-    'nodejs-24>=24.22.3-r0' \
-    'npm-12>=12.1.0-r2' \
-    go \
-    ca-certificates-bundle
+COPY --from=runtime-node /usr/local/bin/node /usr/local/bin/node
+COPY --from=runtime-node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+ENV PATH="/usr/local/bin:${PATH}"
+RUN apk add --no-cache libstdc++ libgcc go ca-certificates-bundle \
+    && ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && test "$(node --version)" = v24.24.0 && npm --version
 
 COPY package.json package-lock.json .npmrc ./
 
@@ -52,14 +55,10 @@ RUN test -n "$NEXT_PUBLIC_SERVER_URL" && export NODE_ENV=production NEXT_PUBLIC_
 
 FROM ${NODE_IMAGE} AS base
 WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 SEED_CONTENT=false PAYLOAD_DROP_DATABASE=false HOSTNAME=0.0.0.0 PORT=3000
-# qpdf validates PDF structure; antivirus scanning uses the isolated ClamAV service.
-# Numeric UID/GID intentionally avoid requiring passwd/group accounts in the image.
-RUN apk add --no-cache \
-    'nodejs-24>=24.22.3-r0' \
-    'npm-12>=12.1.0-r2' \
-    qpdf \
-    ca-certificates-bundle \
+COPY --from=runtime-node /usr/local/bin/node /usr/local/bin/node
+ENV PATH="/usr/local/bin:${PATH}" NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 SEED_CONTENT=false PAYLOAD_DROP_DATABASE=false HOSTNAME=0.0.0.0 PORT=3000
+RUN apk add --no-cache libstdc++ libgcc qpdf ca-certificates-bundle \
+    && test "$(node --version)" = v24.24.0 \
     && qpdf --json-help >/dev/null \
     && mkdir -p /data /app/media /app/private-uploads /app/quarantine /app/.next/cache \
     && chown -R 10001:10001 /data /app
@@ -75,6 +74,8 @@ HEALTHCHECK --interval=30s --timeout=8s --start-period=60s --retries=3 CMD node 
 CMD ["node", "--import", "./production-preflight.mjs", "server.js"]
 
 FROM base AS ops
+COPY --from=runtime-node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && npm --version
 COPY --from=build --chown=10001:10001 /app/node_modules ./node_modules
 COPY --from=build --chown=10001:10001 /app/package.json /app/package-lock.json /app/tsconfig.json /app/next.config.mjs ./
 COPY --from=build --chown=10001:10001 /app/src ./src

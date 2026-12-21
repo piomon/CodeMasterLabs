@@ -55,6 +55,10 @@ jobs:
           docker build --build-arg NODE_IMAGE="$NODE_IMAGE" \
             --build-arg NEXT_PUBLIC_SERVER_URL=https://acceptance.example \
             -f Dockerfile.production --target app -t codemaster:ci-${{ github.sha }} .
+          docker build --build-arg NODE_IMAGE="$NODE_IMAGE" \
+            --build-arg NEXT_PUBLIC_SERVER_URL=https://acceptance.example \
+            -f Dockerfile.production --target ops -t codemaster:ci-ops-${{ github.sha }} .
+          docker run --rm codemaster:ci-ops-${{ github.sha }} npm --version
       - name: Stop disposable antivirus
         if: always()
         run: docker rm -f cm-ci-clam || true

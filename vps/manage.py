@@ -972,6 +972,7 @@ def restore(archive,confirmed=False):
         for directory in ['data','media','private']:
             (DATA/directory).rename(retained/directory);(stage/directory).rename(DATA/directory)
             for path in [DATA/directory,*list((DATA/directory).rglob('*'))]:os.chown(path,10001,10001)
+        s.pop('clamav_id', None)
         s.update({key:manifest[key] for key in ['root','release','app_image','ops_image','app_id','ops_id','node_image','clamav_image']})
         for key in ['resolver_image','playwright_image','playwright_version']:
             if manifest.get(key):
@@ -990,7 +991,7 @@ def restore(archive,confirmed=False):
         run(compose()+['up','-d','--wait','--wait-timeout','180','codemaster']);health()
         evidence('restore-production','PASS',{'backup':str(archive),'retainedPreviousData':str(retained)})
 
-def acceptance(s=None):
+def acceptance(s=None, scanner_host='clamav'):
     s=s or state();name='codemaster-acceptance-'+secrets.token_hex(4)
     if image_id(s['app_image'])!=s['app_id']:raise RuntimeError('App image changed since build')
     playwright_image=s.get('playwright_image')
@@ -1025,7 +1026,7 @@ def acceptance(s=None):
         # containers must not inherit production credentials or webhooks.
         values=dict(NODE_ENV='production',DATABASE_URL='file:/data/codemaster.db',
                     SEED_CONTENT='false',PAYLOAD_DROP_DATABASE='false',
-                    ALLOW_SQLITE_PRODUCTION='single-node',CLAMAV_HOST='clamav',CLAMAV_PORT='3310')
+                    ALLOW_SQLITE_PRODUCTION='single-node',CLAMAV_HOST=scanner_host,CLAMAV_PORT='3310')
         password=secrets.token_urlsafe(32)
         values.update(PAYLOAD_SECRET=secrets.token_hex(48),SERVER_URL='http://127.0.0.1:3001',NEXT_PUBLIC_SERVER_URL='http://127.0.0.1:3001',ALLOW_HTTP_LOCAL='true',
             SMTP_HOST='',SMTP_USER='',SMTP_PASS='',SMTP_FROM='',LEAD_NOTIFY_EMAIL='',TURNSTILE_SITE_KEY='1x00000000000000000000AA',TURNSTILE_SECRET_KEY='1x0000000000000000000000000000000AA',
