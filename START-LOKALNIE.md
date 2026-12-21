@@ -1,19 +1,12 @@
-# CodeMasterLabs 2.3.0 — uruchomienie i odbiór lokalny
-
-## Co otrzymujesz
-
-To komplet źródeł z poprawkami funkcjonalnymi i testami. Nie jest to prekompilowany program ani potwierdzony build całej aplikacji. Nie uruchamiaj INSTALL-VPS.sh do tego odbioru. Domeny .pl i .com nie są potrzebne do lokalnych testów.
-
-Pełne wyniki i ograniczenia: docs/FUNCTIONAL-AUDIT.html. Bieżący status: RELEASE.json. Wykonane tutaj testy nie wymagają od Ciebie ich ponownego udawania; logi są w reports/functional/.
+# CodeMasterLabs — uruchomienie lokalne
 
 ## Osobna, pusta kopia testowa
 
-Rozpakuj ZIP do nowego katalogu, np. CodeMasterLabs-test. Nie kopiuj do niego prawdziwej bazy klientów, prywatnych plików ani produkcyjnego .env. Testy CMS tworzą, zmieniają i usuwają dane testowe. Wymagane są Node.js 22.16+ oraz npm 10+ zgodnie z package.json.
+Rozpakuj ZIP do nowego katalogu, np. CodeMasterLabs-test. Nie kopiuj do niego prawdziwej bazy klientów, prywatnych plików ani produkcyjnego .env. Testy CMS tworzą, zmieniają i usuwają dane testowe. Zalecane są Node.js 24.22.3 lub nowsze 24.x oraz npm 10+. Pełny zakres wersji zawiera pole engines w package.json.
 
 Poniższe polecenia są sekwencją do wykonania lokalnie, nie listą czynności już tutaj zaliczonych. Potrzebne jest działające połączenie z rejestrem npm. Po niepowodzeniu zatrzymaj się; nie usuwaj walidacji wersji ani testów.
 
 ```text
-npm run resolve:lock
 npm ci
 npm run setup
 npm run db:init
@@ -22,9 +15,9 @@ npm run seed
 npx playwright install chromium
 ```
 
-resolve:lock jest jawnym rozwiązaniem zależności. Nie ma tu aktualnego package-lock.json, ponieważ w środowisku przygotowania npm był niedostępny. release/package-lock.bootstrap.json jest wyłącznie historycznym materiałem wejściowym, nie dowodem bieżącego grafu.
+Repozytorium zawiera plik package-lock.json. Korzystaj z npm ci, żeby odtworzyć zapisane wersje. Zmiany grafu zależności wykonuj osobno i zweryfikuj je przed publikacją.
 
-setup generuje unikalny lokalny sekret i plik .env. db:init odmawia pracy na już istniejącej bazie. create-admin pyta o e-mail i nazwę oraz pokazuje losowe hasło; zapisz je prywatnie. Nie publikuj zrzutu hasła. seed wypełnia przykładowe treści tylko w przeznaczonej do tego kopii.
+Polecenie setup generuje unikalny lokalny sekret i plik .env. db:init odmawia pracy na już istniejącej bazie. create-admin pyta o e-mail i nazwę oraz pokazuje losowe hasło. Zapisz je prywatnie. Nie publikuj zrzutu hasła. seed wypełnia przykładowe treści tylko w przeznaczonej do tego kopii.
 
 ## Obejrzenie aplikacji
 
@@ -63,9 +56,3 @@ Przy kopiowaniu raportów usuń z nich ewentualne dane testowe i nie udostępnia
 Sprawdź strony PL i EN, menu na telefonie, klawiaturę i powiększenie, każdą prezentację oraz stan pusty i błąd. Zapisz prawdziwy testowy kontakt z załącznikiem, odczytaj go w CMS, potwierdź niedostępność pliku anonimowo i odbiór e-maila w przeznaczonej do testów skrzynce. Sprawdź reset hasła, moderację opinii, publikację szkicu oraz działanie podglądu po edycji treści.
 
 Te operacje nie wszystkie są dowodzone samym automatycznym runnerem. Szczególnie odbiór poczty przez zewnętrzną skrzynkę, ocena treści, prawa do materiałów i komfort interakcji wymagają osobnego potwierdzenia. Nie wpisuj tych punktów jako zaliczonych, zanim je wykonasz.
-
-## Wersje i publikacja
-
-Na 29.09.2026 istnieje oficjalna zapowiedź poprawki Next.js na 30.09.2026. Nie wpisano do package.json fikcyjnej dostępnej wersji. Po rzeczywistym wydaniu trzeba zaktualizować zależność, ponownie wygenerować lock i powtórzyć cały odbiór. Nie przenoś wyniku testów jednego zestawu zależności na inny.
-
-Pomyślny wynik runnera dotyczy jego wymienionych kontroli. Nie ustawia automatycznie COMMERCIAL_RELEASE_READY=true i nie stanowi gwarancji braku wszystkich wad. Główna paczka pozostaje poprawionym wydaniem źródłowym przed pełnym odbiorem.

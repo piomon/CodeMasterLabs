@@ -1,15 +1,50 @@
-# CodeMasterLabs 2.3.0-functional
+# CodeMasterLabs
 
-Poprawki funkcjonalne aplikacji, 29.09.2026. Nie jest to prekompilowany build ani zakończony odbiór komercyjny.
+Dwujęzyczna witryna software house’u w Next.js i Payload CMS. Na stronie głównej działają trzy niezależne warstwy animacji. Węzeł i typografia korzystają z Canvas 2D. Sekcja realizacji ładuje Three.js dopiero w pobliżu widoku. Każda prezentacja jest stroną HTML z osobnym adresem, własnymi interakcjami i wersją mobilną.
 
-**Zacznij od [START-LOKALNIE.md](START-LOKALNIE.md).** Raport: [docs/FUNCTIONAL-AUDIT.html](docs/FUNCTIONAL-AUDIT.html), wersja tekstowa: [docs/FUNCTIONAL-AUDIT.md](docs/FUNCTIONAL-AUDIT.md).
+- [Pierwsze uruchomienie i testy lokalne](START-LOKALNIE.md)
+- [Aktualizacja istniejącej instalacji na VPS](docs/UPGRADE-STUDIO.md)
+- [Źródła materiałów graficznych](ASSET-PROVENANCE.md)
 
-203 testy Node i 42 wykonania izolowanych testów Chromium zaliczone. 17 jawnie wybranych plików domenowych przeszło ścisły typecheck; 161 TS/TSX przeszło kontrolę składni i importów. To nie jest pełny build ani uruchomienie Next/React/Payload. Logi: reports/functional/.
+## Co i gdzie edytować
 
-Dodano odporniejsze ponawianie i odzyskiwanie potwierdzeń, wspólną walidację, poprawki kreatora briefu, opinii, okna antybotowego, dat i zapisów demo, powiązania CMS, podgląd, stronicowanie oraz nawigację PL/EN. Wszystkie 32 publiczne zasoby zachowane bez zmian bajtowych.
+| Obszar | Pliki lub ustawienia |
+| --- | --- |
+| Nawigacja, stopka i dane firmy | Globale w panelu `/admin`, komponenty `SiteHeader` i `SiteFooter` |
+| Tekst otwierający | Ustawienia strony w CMS. Funkcja `src/lib/studio-copy.ts` rozpoznaje poprzednie teksty startowe, zachowuje zmienione pola i nie zapisuje ich do bazy. |
+| Układ i ruch | `src/app/(frontend)/frontend.css`, `src/components/homepage.css`, `src/components/animation` |
+| Realizacje na urządzeniach | `src/components/portfolio` oraz `src/app/(showcase)` |
+| Usługi, realizacje, artykuły | Kolekcje Payload, `src/components/pages` i `src/components/services` |
+| Kontakt i brief | `ContactForm`, `RobotChat`, `src/lib/reliable-submission.ts` i `src/app/api` |
 
-**COMMERCIAL_RELEASE_READY=false. FULL_APP_FUNCTIONALLY_ACCEPTED=false.** Liczba podatności zależności nieznana. Aktualny root lock, frameworkowy build i pełne E2E pozostają do wykonania na lokalnym środowisku z zależnościami i odrębną bazą testową. Użyj npm run verify:functional; nie wyłączaj nieudanych kontroli.
+## Podgląd projektów
 
-Bieżące metadane: RELEASE.json. Porównanie plików: reports/functional/file-changes.json. Rzeczywiste zmiany kodu: reports/functional/code-changes.patch. SHA256SUMS.txt obejmuje pliki obecnej paczki.
+| Adres PL | Interakcja |
+| --- | --- |
+| `/showcase/pl/atelier` | Wybór projektu architektonicznego i galeria |
+| `/showcase/pl/maison` | Oglądanie pokoi i planowanie pobytu |
+| `/showcase/pl/velo` | Konfigurator roweru |
+| `/showcase/pl/nora` | Wybór produktów na zdjęciu i dobór pielęgnacji |
+| `/showcase/pl/ember` | Karta dań i plan wizyty |
+| `/showcase/pl/aura` | Kierunki podróży i zapis planu |
 
-Dokumenty VPS, START-TUTAJ.md, docs/AUDIT.md i wcześniejsze reports/verification/ zachowano jako historię 2.2.0. Nie są bieżącym poświadczeniem funkcjonalności 2.3.0. Instalacja, Docker i DNS nie były przedmiotem tej iteracji; domyślna domena .pl i alias .com pozostają bez zmian.
+Zamiana `pl` na `en` otwiera wersję angielską. Dodanie `?embed=1` wyświetla zawartość wewnątrz urządzenia. Projekty koncepcyjne używają lokalnych danych. Wybór pokoju, produktu lub terminu nie tworzy rzeczywistej rezerwacji ani zamówienia.
+
+Obszar strony w przeglądarce laptopa ma 1440 × 840 px, a w telefonie 390 × 761 px. Geometria 3D i ramki CSS korzystają z tych samych powierzchni. Do 700 px włącznie przełącznik pozwala wybrać urządzenie. Przy szerokości do 1100 px, na ekranach dotykowych z niedokładnym wskaźnikiem lub przy niedostępnym WebGL działają lekkie ramki CSS. Ręczny wybór zatrzymuje automatyczną rotację. Escape oddaje klawiaturę stronie po aktywacji podglądu.
+
+## Weryfikacja zmian
+
+W czystej kopii po instalacji zależności wykonaj poniższe kontrole.
+
+```bash
+npm run verify:static
+npm run lint
+npm run typecheck
+npm run audit:deps
+python3 -m unittest discover -s tests/vps -v
+python3 scripts/secret-scan.py
+```
+
+Testy w `tests/e2e/studio.spec.ts` mierzą rozmiary stron i położenie ramek, sprawdzają zmianę urządzeń oraz pauzę. Testy `showcase.spec.ts` obejmują WebGL, nawigację, pełne demonstracje i obsługę bez JavaScriptu. Testy zapisu wymagają oddzielnej bazy, testowych kluczy Turnstile, połączenia z usługą i dostępnego skanera ClamAV.
+
+Raporty historyczne w `docs` i `reports` opisują wskazane w nich rewizje. Dla wdrożenia liczą się raporty aktualnego commita i obrazów zbudowanych na serwerze. Nie uruchamiaj testów modyfikujących zawartość CMS na produkcyjnej bazie.

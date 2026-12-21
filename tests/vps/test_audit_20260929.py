@@ -13,7 +13,7 @@ class HardenedOperations(unittest.TestCase):
         with self.assertRaises(ValueError):ops.normalize_domains('example.com',['evil.com; return 200;'])
     def test_nginx_both_domains_https_canonical_and_unknown_host(self):
         config=ops.nginx_config('codemasterlabs.pl',tls=True,aliases=['codemasterlabs.com','www.codemasterlabs.pl'])
-        self.assertIn('server_name codemasterlabs.com www.codemasterlabs.pl;',config);self.assertIn('return 308 https://codemasterlabs.pl$request_uri',config);self.assertIn('return 444',config);self.assertIn('noindex, nofollow',config);self.assertIn('limit_conn cm_ip 20',config)
+        self.assertIn('server_name codemasterlabs.com www.codemasterlabs.pl;',config);self.assertIn('return 308 https://codemasterlabs.pl$request_uri',config);self.assertIn('return 444',config);self.assertIn('noindex, nofollow',config);self.assertIn('limit_conn cm_ip 128;',config);self.assertIn('limit_conn cm_server 512;',config)
     def test_nginx_public_mode_only_removes_private_guard(self):
         private=ops.nginx_config('studio.example',tls=True);public=ops.nginx_config('studio.example',tls=True,public=True)
         self.assertIn('auth_basic "CodeMaster private acceptance"',private);self.assertNotIn('auth_basic "',public);self.assertIn('Strict-Transport-Security',public);self.assertIn('first-register',public)

@@ -7,7 +7,7 @@ ENV NEXT_TELEMETRY_DISABLED=1 NPM_CONFIG_UPDATE_NOTIFIER=false
 
 # Wolfi toolchain used for reproducible dependency installation/build.
 RUN apk add --no-cache \
-    nodejs-22 \
+    'nodejs-24>=24.22.3-r0' \
     'npm-12>=12.1.0-r2' \
     go \
     ca-certificates-bundle
@@ -56,7 +56,7 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 SEED_CONTENT=false PAYLOAD_DRO
 # qpdf validates PDF structure; antivirus scanning uses the isolated ClamAV service.
 # Numeric UID/GID intentionally avoid requiring passwd/group accounts in the image.
 RUN apk add --no-cache \
-    nodejs-22 \
+    'nodejs-24>=24.22.3-r0' \
     'npm-12>=12.1.0-r2' \
     qpdf \
     ca-certificates-bundle \

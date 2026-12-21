@@ -74,8 +74,8 @@ def security_floor(package,public=False,today=None):
     if (public or today>=dt.date(2026,9,30)) and version<(16,3,7):
         raise RuntimeError('Public release blocked: the September 30 Next.js security update must be available, installed and retested. Run UPDATE-SECURITY.sh when the patch is published. No unpublished version is fabricated in this ZIP.')
 
-def runtime_stamp():
-    current=state() if STATE.exists() else {}
+def runtime_stamp(current=None):
+    if current is None: current=state() if STATE.exists() else {}
     values=read_env() if ENV.exists() else {}
     digest=hashlib.sha256(json.dumps(values,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     return {'release':current.get('release'),'source':current.get('source_fingerprint'),'configurationSHA256':digest}
@@ -334,8 +334,8 @@ def prepare_host():
         directory=DATA/name;directory.mkdir(parents=True,exist_ok=True);os.chown(directory,10001,10001);os.chmod(directory,0o700)
     BACKUPS.mkdir(mode=0o700,parents=True,exist_ok=True);EVIDENCE.mkdir(mode=0o700,parents=True,exist_ok=True)
 
-def evidence(name,status,details=None):
-    atomic(EVIDENCE/f'{name}.json',json.dumps({'check':name,'status':status,'utc':dt.datetime.now(dt.timezone.utc).isoformat(),'binding':runtime_stamp(),'details':details or {}},indent=2)+'\n')
+def evidence(name,status,details=None,*,current=None):
+    atomic(EVIDENCE/f'{name}.json',json.dumps({'check':name,'status':status,'utc':dt.datetime.now(dt.timezone.utc).isoformat(),'binding':runtime_stamp(current),'details':details or {}},indent=2)+'\n')
 
 def nginx_config(domain,tls=False,public=False,aliases=()):
     domains=normalize_domains(domain,aliases);domain=domains[0];alias_names=' '.join(domains[1:]);all_names=' '.join(domains)
@@ -666,6 +666,7 @@ def scan_image(s):
             'image-scan',
             'FAIL',
             details,
+            current=s,
         )
 
         raise RuntimeError(
@@ -678,6 +679,7 @@ def scan_image(s):
         'image-scan',
         'PASS',
         details,
+        current=s,
     )
 
 def install():
@@ -695,7 +697,7 @@ def install():
     migration_started=False
 
     resolver=pinned_image(
-        'node:22-bookworm-slim'
+        'node:24-bookworm-slim'
     )
 
     run([
@@ -856,7 +858,7 @@ def snapshot_manifest(s):
         'secretsIncluded':False,
     }
 
-def backup():
+def backup(*,prune=True):
     s=state();BACKUPS.mkdir(mode=0o700,parents=True,exist_ok=True)
     name=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S')+'-'+secrets.token_hex(3)
     archive=BACKUPS/f'{name}.tar.gz'
@@ -886,12 +888,12 @@ def backup():
     if restic_config.exists():
         restic_env={**os.environ,**read_env(restic_config)}
         run(['restic','backup',archive,Path(str(archive)+'.sha256'),'--tag','codemaster'],env=restic_env)
-        run(['restic','forget','--tag','codemaster','--keep-daily','7','--keep-weekly','4','--keep-monthly','6','--prune'],env=restic_env)
+        if prune:run(['restic','forget','--tag','codemaster','--keep-daily','7','--keep-weekly','4','--keep-monthly','6','--prune'],env=restic_env)
         evidence('offsite-backup','PASS',{'tool':'restic','repository':'configured; not logged'})
     else:evidence('offsite-backup','NOT_RUN',{'reason':'Configure /etc/codemaster/restic.env; local backups alone do not protect against VPS loss.'})
     # Only prune local copies after a successful snapshot, and keep at least seven.
     archives=sorted(BACKUPS.glob('*.tar.gz'),reverse=True)
-    for old in archives[14:]:
+    for old in archives[14:] if prune else []:
         if old.stat().st_mtime<time.time()-30*86400:old.unlink();Path(str(old)+'.sha256').unlink(missing_ok=True)
     print(f'Backup: {archive}');return archive
 
@@ -988,8 +990,8 @@ def restore(archive,confirmed=False):
         run(compose()+['up','-d','--wait','--wait-timeout','180','codemaster']);health()
         evidence('restore-production','PASS',{'backup':str(archive),'retainedPreviousData':str(retained)})
 
-def acceptance():
-    s=state();name='codemaster-acceptance-'+secrets.token_hex(4)
+def acceptance(s=None):
+    s=s or state();name='codemaster-acceptance-'+secrets.token_hex(4)
     if image_id(s['app_image'])!=s['app_id']:raise RuntimeError('App image changed since build')
     playwright_image=s.get('playwright_image')
     playwright_version=s.get('playwright_version')
@@ -1004,14 +1006,14 @@ def acceptance():
 
     run([
         'docker','build',
-        '-f','Dockerfile.production',
+        '-f',Path(s['root'])/'Dockerfile.production',
         '--target','test',
         '--build-arg',f'NODE_IMAGE={s["node_image"]}',
         '--build-arg',f'PLAYWRIGHT_IMAGE={playwright_image}',
         '--build-arg',f'PLAYWRIGHT_VERSION={playwright_version}',
         '--build-arg',f'NEXT_PUBLIC_SERVER_URL={read_env()["NEXT_PUBLIC_SERVER_URL"]}',
         '-t',test_image,
-        '.'
+        s['root']
     ])
 
     test_id=image_id(test_image)
@@ -1019,7 +1021,12 @@ def acceptance():
         stage=Path(temporary)
         for directory in ['data','media','private','quarantine','evidence']:
             (stage/directory).mkdir();os.chown(stage/directory,10001,10001)
-        values=read_env();password=secrets.token_urlsafe(32)
+        # Start from an allow-list. The Playwright and disposable app
+        # containers must not inherit production credentials or webhooks.
+        values=dict(NODE_ENV='production',DATABASE_URL='file:/data/codemaster.db',
+                    SEED_CONTENT='false',PAYLOAD_DROP_DATABASE='false',
+                    ALLOW_SQLITE_PRODUCTION='single-node',CLAMAV_HOST='clamav',CLAMAV_PORT='3310')
+        password=secrets.token_urlsafe(32)
         values.update(PAYLOAD_SECRET=secrets.token_hex(48),SERVER_URL='http://127.0.0.1:3001',NEXT_PUBLIC_SERVER_URL='http://127.0.0.1:3001',ALLOW_HTTP_LOCAL='true',
             SMTP_HOST='',SMTP_USER='',SMTP_PASS='',SMTP_FROM='',LEAD_NOTIFY_EMAIL='',TURNSTILE_SITE_KEY='1x00000000000000000000AA',TURNSTILE_SECRET_KEY='1x0000000000000000000000000000000AA',
             E2E_BASE_URL='http://127.0.0.1:3001',E2E_DATABASE_IS_DISPOSABLE='true',E2E_REQUIRE_PERSISTENCE='true',E2E_ADMIN_EMAIL='acceptance@example.test',E2E_ADMIN_PASSWORD=password,
@@ -1037,9 +1044,9 @@ def acceptance():
             report=json.loads((stage/'evidence/e2e.json').read_text());stats=report.get('stats',{})
             atomic(EVIDENCE/'e2e.json',json.dumps(report,indent=2)+'\n')
             if stats.get('unexpected',0) or stats.get('skipped',0) or stats.get('flaky',0) or not stats.get('expected',0):raise RuntimeError('Full E2E gate failed or skipped tests')
-            evidence('exact-image-e2e','PASS',{'app':s['app_id'],'test':test_id,'tests':stats['expected'],'release':s['release'],'playwright':s['playwright_image'],'playwrightVersion':s['playwright_version']})
+            evidence('exact-image-e2e','PASS',{'app':s['app_id'],'test':test_id,'tests':stats['expected'],'release':s['release'],'playwright':s['playwright_image'],'playwrightVersion':s['playwright_version']},current=s)
         except Exception:
-            evidence('exact-image-e2e','FAIL',{'app':s['app_id']})
+            evidence('exact-image-e2e','FAIL',{'app':s['app_id']},current=s)
             if (stage/'evidence/e2e.json').exists():shutil.copy2(stage/'evidence/e2e.json',EVIDENCE/'e2e.json')
             raise
         finally:

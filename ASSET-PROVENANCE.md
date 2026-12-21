@@ -36,6 +36,7 @@ Inventory generated from the provided public files. Acquisition date, creator an
 | `public/images/showcase/velo-hero.webp` | `8c3d9b6a2d873902f77d055b2273c9da38a3fb90428059982f44db090ccd9f25` | Original asset notes claim supplied/licensed image; author, source URL and actual license evidence absent. Commercial rights NOT VERIFIED. |
 | `public/og-codemaster.png` | `a3b6d2f8a3ede9746aca166680e629a953285b8dfef2078d173d2305d156323e` | Provided original asset; creator, source URL, license, acquisition date and attribution obligations unverified. Owner evidence required. |
 | `public/og-codemaster.svg` | `d2670820f0de0a63a1afdba98dddcadf185fe7cbb84dfa304ccc500cb8eaf09f` | Provided original asset; creator, source URL, license, acquisition date and attribution obligations unverified. Owner evidence required. |
+| `public/studio-knot.webp` | `c6234b8d0551f36cfbd5c6c693a75c8ade9584b234ff6b5087ab01082a7263dd` | First frame rendered at 640 × 640 from the project’s parametric Canvas renderer in `src/components/animation/Sculpture.tsx`. |
 
 No reference screenshots, search-download folders or input private materials were copied into runtime. Font files are not included in this ZIP; font dependencies are installed from npm and their own licenses must be retained in the built distribution. `LICENSE-PAYLOAD-WEBSITE.txt` is retained from the original source, not a substitute license for all imagery.
 
