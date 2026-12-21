@@ -64,3 +64,28 @@ test('global pause reaches the animation and both nested sites', async ({page}) 
     await expect(page.frameLocator(device+' iframe').locator('html')).toHaveAttribute('data-motion','off')
   }
 })
+
+test('the rotating EMBER seal never extends the mobile page during its entrance', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/showcase/pl/ember')
+  await page.evaluate(()=>document.fonts.ready)
+  const seal = page.locator('.em-seal')
+  await expect(seal).toBeVisible()
+  for (const width of [320,380,390,430,680]) {
+    await page.setViewportSize({width,height:844})
+    const worst = await seal.evaluate(node=>{
+      const animations = node.getAnimations({subtree:true})
+      let excess = 0
+      for (let ms=0;ms<=1200;ms+=40) {
+        for (const animation of animations) {
+          animation.pause()
+          animation.currentTime=ms
+        }
+        excess = Math.max(excess, document.documentElement.scrollWidth-innerWidth)
+      }
+      return excess
+    })
+    expect(worst).toBe(0)
+  }
+})

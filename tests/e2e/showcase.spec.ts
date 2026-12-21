@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises'
 import {test,expect,type Page,type Locator} from '@playwright/test'
 
-test.use({launchOptions:{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}})
+test.use({launchOptions:{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-accelerated-2d-canvas']}})
 
 async function expectTextDownload(page:Page,button:Locator,content:string){
  const pending=page.waitForEvent('download')

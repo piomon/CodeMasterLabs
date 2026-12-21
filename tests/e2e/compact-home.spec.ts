@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test'
-test.use({launchOptions:{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}})
+test.use({launchOptions:{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-accelerated-2d-canvas']}})
 
 test('homepage is compact, uses the studio palette and does not repeat old galleries',async({page})=>{
  await page.setViewportSize({width:1440,height:900})
