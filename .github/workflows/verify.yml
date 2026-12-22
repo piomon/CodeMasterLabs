@@ -58,7 +58,10 @@ jobs:
           docker build --build-arg NODE_IMAGE="$NODE_IMAGE" \
             --build-arg NEXT_PUBLIC_SERVER_URL=https://acceptance.example \
             -f Dockerfile.production --target ops -t codemaster:ci-ops-${{ github.sha }} .
-          docker run --rm codemaster:ci-ops-${{ github.sha }} npm --version
+          image=codemaster:ci-ops-${{ github.sha }}
+          docker run --rm "$image" sh -ec 'test ! -e /usr/local/lib/node_modules/npm && ! command -v npm'
+          docker run --rm "$image" npm sbom --omit=dev --sbom-format=cyclonedx > ops.cdx.json
+          python3 -c 'import json; b=json.load(open("ops.cdx.json")); assert b["bomFormat"]=="CycloneDX" and b["components"]'
       - name: Stop disposable antivirus
         if: always()
         run: docker rm -f cm-ci-clam || true
