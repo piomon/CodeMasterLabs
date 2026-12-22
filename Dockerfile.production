@@ -63,16 +63,6 @@ RUN apk add --no-cache libstdc++ libgcc qpdf ca-certificates-bundle \
     && mkdir -p /data /app/media /app/private-uploads /app/quarantine /app/.next/cache \
     && chown -R 10001:10001 /data /app
 
-FROM base AS app
-COPY --from=build --chown=10001:10001 /app/.next/standalone ./
-COPY --from=build --chown=10001:10001 /app/.next/static ./.next/static
-COPY --from=build --chown=10001:10001 /app/public ./public
-COPY --from=build --chown=10001:10001 /app/docker/production-preflight.mjs /app/docker/env-validation.mjs ./
-USER 10001:10001
-EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=8s --start-period=60s --retries=3 CMD node -e "fetch('http://127.0.0.1:3000/api/health',{signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
-CMD ["node", "--import", "./production-preflight.mjs", "server.js"]
-
 # Prepare OPS in a separate stage so stale executables and npm's original
 # archive library never enter even a lower layer of the distributed image.
 FROM build AS ops-tools
@@ -88,6 +78,16 @@ RUN npm pack --ignore-scripts --silent tar@8.0.2 \
     && mkdir /ops-npm/node_modules/tar \
     && tar -xzf tar-8.0.2.tgz -C /ops-npm/node_modules/tar --strip-components=1 \
     && node -e "if(require('/ops-npm/node_modules/tar/package.json').version!=='8.0.2')process.exit(1);require('/ops-npm/node_modules/tar')"
+
+FROM base AS app
+COPY --from=build --chown=10001:10001 /app/.next/standalone ./
+COPY --from=build --chown=10001:10001 /app/.next/static ./.next/static
+COPY --from=build --chown=10001:10001 /app/public ./public
+COPY --from=build --chown=10001:10001 /app/docker/production-preflight.mjs /app/docker/env-validation.mjs ./
+USER 10001:10001
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=8s --start-period=60s --retries=3 CMD node -e "fetch('http://127.0.0.1:3000/api/health',{signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+CMD ["node", "--import", "./production-preflight.mjs", "server.js"]
 
 FROM base AS ops
 COPY --from=ops-tools /ops-npm /usr/local/lib/node_modules/npm
