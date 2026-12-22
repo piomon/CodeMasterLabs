@@ -30,7 +30,7 @@
 .home-service>div{color:var(--muted);margin:0 6% 20px var(--indent);max-width:52ch}
 .home-service>div .studio-link{margin-top:8px;font-size:14px}
 .home-service[open]>div{animation:expand-service .42s var(--ease)}
-@keyframes expand-service{from{transform:translateY(-8px);opacity:.2}}
+@keyframes expand-service{from{transform:translateY(-8px)}}
 .home-process .conversation-layout{align-items:center}
 .home-process .conversation-steps{margin-top:32px}
 .home-process .conversation-steps h3{font:540 19px/1.26 var(--display);letter-spacing:-.035em}
