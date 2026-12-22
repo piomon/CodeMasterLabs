@@ -70,14 +70,8 @@ RUN install -m 0755 /secure-bin/esbuild /app/node_modules/esbuild/bin/esbuild \
     && install -m 0755 /secure-bin/esbuild /app/node_modules/@esbuild/linux-x64/bin/esbuild \
     && node -e "const fs=require('node:fs');for(const file of ['esbuild','@esbuild/linux-x64']) if(!fs.readFileSync('node_modules/'+file+'/bin/esbuild').equals(fs.readFileSync('/secure-bin/esbuild')))throw Error(file)" \
     && node_modules/.bin/esbuild --version
-WORKDIR /tmp/npm-patch
-RUN npm pack --ignore-scripts --silent tar@8.0.2 \
-    && echo 'd6478bfdd0555f0ce58938a756320b795fea6762b734d545a60e093358774443942456a648b666cd56c22574ba985f75fff37049a09b43482a98dc3313e13108  tar-8.0.2.tgz' | sha512sum -c - \
-    && cp -a /usr/local/lib/node_modules/npm /ops-npm \
-    && rm -rf /ops-npm/node_modules/tar \
-    && mkdir /ops-npm/node_modules/tar \
-    && tar -xzf tar-8.0.2.tgz -C /ops-npm/node_modules/tar --strip-components=1 \
-    && node -e "if(require('/ops-npm/node_modules/tar/package.json').version!=='8.0.2')process.exit(1);require('/ops-npm/node_modules/tar')"
+RUN npm sbom --omit=dev --sbom-format=cyclonedx > /ops.cdx.json \
+    && node -e "const b=require('/ops.cdx.json');if(b.bomFormat!=='CycloneDX'||!b.components?.length)process.exit(1)"
 
 FROM base AS app
 COPY --from=build --chown=10001:10001 /app/.next/standalone ./
@@ -90,8 +84,8 @@ HEALTHCHECK --interval=30s --timeout=8s --start-period=60s --retries=3 CMD node 
 CMD ["node", "--import", "./production-preflight.mjs", "server.js"]
 
 FROM base AS ops
-COPY --from=ops-tools /ops-npm /usr/local/lib/node_modules/npm
-RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && npm --version
+COPY --from=ops-tools /ops.cdx.json /opt/ops.cdx.json
+COPY docker/ops-entrypoint.sh /opt/ops-entrypoint.sh
 COPY --from=ops-tools --chown=10001:10001 /app/node_modules ./node_modules
 COPY --from=build --chown=10001:10001 /app/package.json /app/package-lock.json /app/tsconfig.json /app/next.config.mjs ./
 COPY --from=build --chown=10001:10001 /app/src ./src
@@ -100,8 +94,11 @@ COPY --from=build --chown=10001:10001 /app/tests ./tests
 COPY --from=build --chown=10001:10001 /app/docker ./docker
 COPY --from=build --chown=10001:10001 /app/playwright.config.ts ./
 USER 10001:10001
-RUN npm sbom --omit=dev --sbom-format=cyclonedx >/dev/null \
+RUN test ! -e /usr/local/lib/node_modules/npm \
+    && test -f node_modules/.bin/payload \
+    && sh /opt/ops-entrypoint.sh npm sbom --omit=dev --sbom-format=cyclonedx >/dev/null \
     && node -e "require('esbuild').transformSync('const x:number=1',{loader:'ts'})"
+ENTRYPOINT ["/bin/sh", "/opt/ops-entrypoint.sh"]
 CMD ["npm", "run", "migrate"]
 
 FROM ${PLAYWRIGHT_IMAGE} AS test
